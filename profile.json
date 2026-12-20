@@ -1,0 +1,32 @@
+{
+  "login": "SivvonYoon",
+  "name": "Yoon Siwon",
+  "focus": [
+    "Unmanned Ground Vehicles / Robot Vision",
+    "SLAM / Visual SLAM / Active SLAM",
+    "Navigation / Exploration / VLM / VLA",
+    "Obstacle Avoidance / Coverage Path Planning"
+  ],
+  "inventory": [
+    "ros",
+    "jetson",
+    "cpp",
+    "python",
+    "matlab",
+    "numpy",
+    "pytorch",
+    "tensorflow",
+    "anaconda",
+    "jupyter",
+    "c",
+    "java",
+    "kotlin",
+    "mysql",
+    "linux",
+    "git",
+    "github",
+    "slack",
+    "notion",
+    "discord"
+  ]
+}

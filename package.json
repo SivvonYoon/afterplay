@@ -1,0 +1,10 @@
+{
+  "name": "afterplay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A pixel-art score screen for public GitHub activity.",
+  "exports": "./index.mjs",
+  "scripts": { "build": "node build.mjs", "test": "node --test" },
+  "engines": { "node": ">=22" }
+}
