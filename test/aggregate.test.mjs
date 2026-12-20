@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {collectStats,percentages} from '../aggregate.mjs';
 import {readProfile,renderCard,playerNumber} from '../index.mjs';
+import {offlineProfile} from '../test-support/profile.mjs';
 
 const owner={login:'octocat'};
 const json=data=>({ok:true,json:async()=>data});
@@ -39,7 +40,7 @@ test('combined card includes only the totals and rounded shares, including pagin
     ['Python',53.5],['HTML',25],['C',16.5],['Other',5]
   ],coverage:'combined',languageUnit:'percent'});
   for(const layout of ['desktop','mobile']){
-    const svg=renderCard(readProfile(),stats,layout);
+    const svg=renderCard(await offlineProfile(),stats,layout);
     assert.match(svg,/Python 53\.5%, HTML 25\.0%, C 16\.5%, Other 5\.0%/);
     assert.doesNotMatch(svg,/must-never-appear|internal-|fixture-value|Assembly|nameWithOwner/);
   }
@@ -102,4 +103,16 @@ test('player numbers use the complete public ID and survive a rename without tra
   }
   await assert.rejects(playerNumber({...owner,player:'github'},()=>json({login:'foreign',id:1})),/Invalid/);
   await assert.rejects(playerNumber({...owner,player:'invalid'}),/Invalid/);
+});
+
+test('all player modes build the two profile layouts offline',async()=>{
+  const stats=await getAll();
+  for(const player of ['01','github','compact']){
+    const profile=await offlineProfile({...readProfile(),player});
+    for(const layout of ['desktop','mobile']){
+      const svg=renderCard(profile,stats,layout);
+      assert.ok(svg.includes('PLAYER '+profile.player+'.'));
+      assert.doesNotMatch(svg,/PLAYER (?:github|compact)\./i);
+    }
+  }
 });

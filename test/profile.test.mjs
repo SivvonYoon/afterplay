@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { publicStats, readProfile, renderCard } from '../index.mjs';
+import { publicStats, renderCard } from '../index.mjs';
+import {offlineProfile} from '../test-support/profile.mjs';
 
-const profile = readProfile();
+const profile = await offlineProfile();
 const owner = {login:'octocat'};
 const repo = (id,language,fork=false) => ({id,language,owner,private:false,visibility:'public',fork});
 const fixtures = [repo(1,'C++'),repo(2,'Python'),repo(3,'Python'),repo(4,'Rust',true),repo(5,null)];

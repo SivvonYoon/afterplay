@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {solarTerm,timeZone} from '../calendar.mjs';
 import {palace} from '../palace.mjs';
-import {renderCard,readProfile} from '../index.mjs';
+import {renderCard} from '../index.mjs';
+import {offlineProfile} from '../test-support/profile.mjs';
 import {refreshSeason} from '../screen.mjs';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const stats={repos:5,commits:42,followers:3,since:2019,languages:[['C++',75],['Other',25]],languageUnit:'percent'};
 const settings=read('.github/workflows/refresh.yml');
-const config={...readProfile(),theme:'palace',motion:true};
+const config={...await offlineProfile(),theme:'palace',motion:true};
 
 test('calendar-only runs cannot change statistics, layouts or owners',()=>{
   for(const layout of ['desktop','mobile']){
