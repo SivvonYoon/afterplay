@@ -26,6 +26,7 @@ jobs:
           package-manager-cache: false
       - run: node --test
       - name: Render the selected statistics
+        id: render
         env:
           AFTERPLAY_INCLUDE_PRIVATE: ${{ vars.AFTERPLAY_INCLUDE_PRIVATE || 'false' }}
           AFTERPLAY_TOKEN: ${{ vars.AFTERPLAY_INCLUDE_PRIVATE == 'true' && secrets.AFTERPLAY_TOKEN || '' }}
@@ -38,3 +39,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Refresh public profile cards"
           git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+      - name: Report incomplete statistics
+        if: steps.render.outputs.incomplete == 'true'
+        run: |
+          echo "::error::Statistics refresh stopped. Only the calendar was eligible for an update."
+          exit 1

@@ -1,6 +1,7 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { playerNumber, readProfile, renderCard } from './index.mjs';
 import { collectStats, reportFailure } from './aggregate.mjs';
+import { collectActivity, guardCoverage } from './activity.mjs';
 import { profileEvent } from './calendar.mjs';
 import { refreshSeason } from './screen.mjs';
 
@@ -10,24 +11,32 @@ if (!['true','false'].includes(mode)) throw new Error('Set AFTERPLAY_INCLUDE_PRI
 const term=profileEvent();
 const layouts=['desktop','mobile'];
 const token=process.env.AFTERPLAY_TOKEN;
+const combined=mode==='true';
+const actions=process.env.GITHUB_ACTIONS==='true';
+const previous=layout=>readFile('cards/'+layout+'.svg','utf8');
 let output;
-if (mode==='true' && !token?.trim() && process.env.GITHUB_ACTIONS==='true') {
-  console.warn('::warning::Calendar only. Set AFTERPLAY_TOKEN in repository Actions secrets to refresh the selected statistics.');
-  output=await Promise.all(layouts.map(async layout=>{
-    const old=await readFile('cards/'+layout+'.svg','utf8');
-    return [layout,refreshSeason(old,profile,layout,term)];
-  }));
-} else {
-  let stats;
-  try {
-    profile.player=await playerNumber(profile);
-    stats=await collectStats(profile.login,{includePrivate:mode==='true',token});
-  } catch (error) {
-    console.error('Refresh stopped. '+reportFailure(error)+' Existing cards were kept.');
-    process.exit(1);
+try {
+  profile.player=await playerNumber(profile);
+  const stats=await collectStats(profile.login,{includePrivate:combined,token});
+  if(combined && actions) {
+    const old=await previous('desktop').catch(error=>{if(error.code!=='ENOENT')throw error;return ''});
+    guardCoverage(old,profile.login,stats);
   }
+  Object.assign(stats,await collectActivity(profile.login,stats,{token}));
   output=layouts.map(layout=>[layout,renderCard(profile,stats,layout,term)]);
   console.log('Statistics refreshed with '+stats.coverage+' coverage.');
+} catch(error) {
+  const reason=reportFailure(error);
+  if(!actions||!combined) {
+    console.error('Refresh stopped. '+reason+' Existing cards were kept.');
+    process.exit(1);
+  }
+  console.warn('::warning::Calendar only. '+reason+' Existing statistics were kept.');
+  output=await Promise.all(layouts.map(async layout=>
+    [layout,refreshSeason(await previous(layout),profile,layout,term)]));
+  // Preserve the seasonal schedule, but never mark a failed token check green.
+  if(token?.trim() && process.env.GITHUB_OUTPUT)
+    await appendFile(process.env.GITHUB_OUTPUT,'incomplete=true\n');
 }
 await mkdir('cards', {recursive:true});
 for (const [name, svg] of output) {

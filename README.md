@@ -4,7 +4,7 @@ A GitHub profile styled as a pixel game’s results screen. Korean folk art chan
 
 <picture>
   <source media="(max-width: 620px)" srcset="./cards/mobile.svg">
-  <img alt="윤 시 원 Yoon Siwon · Korean seasonal pixel art, skill inventory, GitHub totals and language shares" src="./cards/desktop.svg" width="100%">
+  <img alt="윤 시 원 Yoon Siwon · Korean seasonal pixel art, skill inventory, GitHub totals, rank, commit streaks and language shares" src="./cards/desktop.svg" width="100%">
 </picture>
 
 [24절기 · Solar terms](#24절기--solar-terms) · [명절과 기념일 · Holidays](#명절과-기념일--holidays) · [한국어](#한국어) · [English](#english) · [Artwork credits](ARTWORK.md)
@@ -125,9 +125,9 @@ The [calendar](occasions.mjs) follows the selected time zone and the Korean luna
 | 공개만 (기본) | Variables 탭에서 `AFTERPLAY_INCLUDE_PRIVATE`를 비워 두거나 `false`로 지정한다. |
 | 공개와 비공개 합산 | Secrets 탭에 `AFTERPLAY_TOKEN`을 저장하고 Variables 탭에서 `AFTERPLAY_INCLUDE_PRIVATE`를 `true`로 설정한다. |
 
-합산할 때는 프로필 소유자 계정에서 [세분화된 토큰](https://github.com/settings/personal-access-tokens/new)을 발급한다. 본인 소유의 모든 저장소를 선택하고 기본 Metadata 읽기 권한만 둔다. 토큰은 [저장소 Actions 비밀값](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)에만 넣는다. 값을 코드, 일반 변수, 실행 로그에 넣지 않는다. 포크는 원본의 비밀값과 선택 설정을 물려받지 않는다.
+합산할 때는 프로필 소유자 계정에서 [세분화된 토큰](https://github.com/settings/personal-access-tokens/new)을 발급한다. [Metadata 읽기를 미리 채운 양식](https://github.com/settings/personal-access-tokens/new?name=afterplay-stats&metadata=read&expires_in=90)에서 본인 소유의 모든 저장소를 선택한다. 발급 전에 저장소 범위와 읽기 권한이 모두 표시되는지 확인한다. 저장소 목록과 언어 통계에는 [Metadata 읽기](https://docs.github.com/en/rest/repos/repos#list-repository-languages)가 필요하다. 이 용도로 소스 파일 읽기나 쓰기 권한을 요청하지 않는다. 토큰은 [저장소 Actions 비밀값](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)에만 넣는다. 값을 코드, 일반 변수, 실행 로그에 넣지 않는다. 포크는 원본의 비밀값과 선택 설정을 물려받지 않는다.
 
-합계와 언어별 비율은 카드와 공개 커밋 이력에 남는다. 비공개 저장소 이름, 개별 기록, 커밋 메시지, 언어별 바이트 수는 저장하지 않는다. 공개만으로 되돌려도 이전 커밋의 수치는 남는다. 일부 저장소만 허용한 토큰으로는 빠진 저장소를 모두 감지할 수 없다.
+합계와 언어별 비율, 등급, 연속 커밋 일수는 카드와 공개 커밋 이력에 남는다. 비공개 저장소 이름, 개별 기록, 커밋 메시지, 언어별 바이트 수는 저장하지 않는다. 공개만으로 되돌려도 이전 커밋의 수치는 남는다. 일부 저장소만 허용한 토큰으로는 빠진 저장소를 모두 감지할 수 없다.
 
 ### 꾸미기
 
@@ -141,7 +141,11 @@ The [calendar](occasions.mjs) follows the selected time zone and the Korean luna
 
 포크에서 처음 사용할 때는 Actions 탭에서 워크플로와 예약 실행을 활성화한다. [수동 실행](../../actions/workflows/refresh.yml)도 가능하다. 결과가 달라진 경우에만 카드 파일을 커밋한다. [GitHub 예약 실행](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)은 혼잡할 때 지연될 수 있고, 공개 저장소에서 60일 동안 활동이 없으면 자동으로 비활성화된다.
 
-저장소 수는 본인 소유 포크를 포함한다. 커밋 수는 선택한 범위에서 GitHub가 검색한 작성자 기준 합계다. 모든 브랜치의 합이나 기여 달력과 다를 수 있다. 언어는 포크를 제외한 본인 소유 저장소의 코드 바이트 수로 합산한다. 상위 세 언어와 나머지 비율의 합은 100%다. 팔로워는 공개 프로필 기준이다. 권한 오류나 불완전한 응답이 오면 기존 그림을 유지한다. 합산을 켜고 비밀값을 아직 등록하지 않았다면 기존 카드의 계절 그림만 갱신하고 Actions에 경고를 남긴다.
+저장소 수는 본인 소유 포크를 포함한다. 커밋 수는 선택한 범위에서 GitHub가 검색한 작성자 기준 합계다. 모든 브랜치의 합이나 기여 달력과 다를 수 있다. 언어는 포크를 제외한 본인 소유 저장소의 코드 바이트 수로 합산한다. 상위 세 언어와 나머지 비율의 합은 100%다. 집계가 불완전하면 예약 실행은 기존 통계를 보존하고 계절 그림만 갱신한다. 이미 설정한 토큰으로 조회가 실패하면 실행 결과도 실패로 표시한다. 기존 합산 카드보다 저장소나 커밋 수가 감소하면 자동 교체를 멈춘다. 실제로 저장소를 삭제했다면 로컬에서 다시 집계해 확인한 뒤 카드 두 장을 갱신한다.
+
+**연속 커밋**은 설정한 시간대에서 작성일이 이어진 날의 수다. 하루에 여러 번 커밋해도 하루로 센다. 오늘 첫 커밋 전에는 어제까지의 기록을 유지한다. 현재 기록과 최장 기록만 표시한다.
+
+**랭크**는 [GitHub Readme Stats 계산식](https://github.com/anuraghazra/github-readme-stats/blob/master/src/calculateRank.js)을 응용한 afterplay 등급이다. 누적 커밋, 작성한 PR과 이슈, 리뷰한 PR 수, 포크를 제외한 소유 저장소의 별, 공개 팔로워 수를 반영한다. 같은 PR을 여러 번 리뷰해도 한 번으로 센다. GitHub에서 부여하는 공식 순위와는 무관하다.
 
 ## English
 
@@ -163,9 +167,9 @@ Open **Settings → Secrets and variables → Actions** in your copy of the repo
 | Public only (default) | Leave `AFTERPLAY_INCLUDE_PRIVATE` unset or set the variable to `false`. |
 | Combined | Add an Actions secret named `AFTERPLAY_TOKEN`, then set the variable `AFTERPLAY_INCLUDE_PRIVATE` to `true`. |
 
-For combined totals, create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) as the profile owner. Choose all your own repositories and keep only read-only Metadata access. Store it only in [Actions secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets). Never put a token in source, plain variables or logs. Review workflow changes before merging them. Forks start with their own settings.
+For combined totals, create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) as the profile owner. Use the [prefilled Metadata form](https://github.com/settings/personal-access-tokens/new?name=afterplay-stats&metadata=read&expires_in=90) and choose all your own repositories. Check both the repository selection and the read permission before generating the token. GitHub requires [Metadata read access](https://docs.github.com/en/rest/repos/repos#list-repository-languages) for repository and language data. This workflow does not request source file access or write access through that token. Store it only in [Actions secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets). Never put a token in source, plain variables or logs. Review workflow changes before merging them. Forks start with their own settings.
 
-Combined totals and percentages remain in public Git history even after you switch back. The cards omit repository names, private activity details, messages and per-language byte counts. A token limited to a subset of private repositories can silently undercount. An incomplete API result or a rejected token stops publishing. If opt-in is enabled but the secret is missing, Actions warns and updates only the season on a matching existing card.
+Combined totals, percentages, grades and streak lengths remain in public Git history even after you switch back. The cards omit repository names, private activity details, messages and per-language byte counts. A token limited to a subset of private repositories can silently undercount. If combined data is incomplete, Actions keeps the prior totals and can still update the season on a matching card. A failed credential check is visible as a failed run. A decrease in the owned repository or commit count pauses automatic replacement. After an intentional deletion, review a fresh local build and commit both cards to reset the baseline.
 
 ### Personalize the scene
 
@@ -179,7 +183,11 @@ Each repository refreshes at 08:17 and 20:17 in the time zone set in its [workfl
 
 On a fork, enable Actions and scheduled runs in the Actions tab. Use [Run workflow](../../actions/workflows/refresh.yml) for an extra refresh. [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can run late during high load. GitHub disables scheduled workflows after 60 days of inactivity in a public repository.
 
-The repository count includes owned forks. Commits are the author's [GitHub search total](https://docs.github.com/en/rest/search/search#search-commits) within the chosen scope. Search coverage differs from all-branch totals and the contribution calendar. Followers come from the public profile. Language shares use [code bytes](https://docs.github.com/en/rest/repos/repos#list-repository-languages) across owned non-fork repositories, grouped into the top three and Other.
+The repository count includes owned forks. Commits are the author's [GitHub search total](https://docs.github.com/en/rest/search/search#search-commits) within the chosen scope. Search coverage differs from all-branch totals and the contribution calendar. Language shares use [code bytes](https://docs.github.com/en/rest/repos/repos#list-repository-languages) across owned non-fork repositories, grouped into the top three and Other.
+
+**Commit streak** counts distinct consecutive author dates in your configured time zone. Until your first commit today, yesterday's streak stays active. Only the current and longest lengths appear. Incomplete search pages never produce a partial streak.
+
+**Rank** is an afterplay grade based on the [GitHub Readme Stats formula](https://github.com/anuraghazra/github-readme-stats/blob/master/src/calculateRank.js) ([MIT license](licenses/github-readme-stats.txt)). It uses lifetime commits, authored PRs and issues, distinct PRs reviewed, stars on owned non-forks and public followers. Repeated reviews on the same PR count once. GitHub does not assign this grade.
 
 ### Embed
 

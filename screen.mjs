@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { profileEvent } from './calendar.mjs';
 import { palace } from './palace.mjs';
 import { runs } from './grid.mjs';
+import { medal } from './medal.mjs';
 
 const art = file => JSON.parse(readFileSync(new URL('./art/' + file, import.meta.url), 'utf8'));
 const fonts = art('type.json');
@@ -148,7 +149,7 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
   const top=small?72:94;
   const focusY=top+10, inventoryY=focusY+Math.ceil(details.length/(small?1:2))*14+9;
   const statsY=inventoryY+rows*47+35;
-  const h=bannerOnly?top:statsY+(small?148:88);
+  const h=bannerOnly?top:statsY+(small?148:88)+(stats.streak?(small?52:40):0);
   const {box,text,icon,seasonal,svg}=canvas(w,h);
   function sparkle(x,y,c) {
     box(x-2,y,5,1,c); box(x,y-2,1,5,c);
@@ -230,10 +231,15 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
   function tile(x,y,b) { box(x,y,sw,b,panel,3); }
   tile(mx,statsY,small?56:64);
   label('trophy',stats.coverage==='combined'?'GITHUB STATS':'PUBLIC STATS',mx+10,statsY+10,gold);
-  const values=[['REPOS',stats.repos],['COMMITS',stats.commits],['FOLLOWERS',stats.followers]];
+  const grade=stats.rank??'--';
+  if(!/^(?:S|[AB][+-]?|C\+?|--)$/.test(grade))throw new Error('Invalid rank');
+  const values=[['REPOS',stats.repos],['COMMITS',stats.commits],['RANK',grade]];
   for(const [k,[tag,value]] of values.entries()) {
     const x=mx+Math.floor(sw*(k+.5)/3);
-    text(num(value),x,statsY+25,white,2,1,'center');
+    if(tag==='RANK'){
+      if(grade!=='--')medal(box,x-26,statsY+20,grade);
+      text(grade,grade==='--'?x:x+13,statsY+25,gold,2,1,'center');
+    }else text(num(value),x,statsY+25,white,2,1,'center');
     text(tag,x,statsY+44,dim,1,0,'center');
     if(k) box(mx+Math.floor(sw*k/3),statsY+24,1,26,edge);
   }
@@ -256,11 +262,37 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
     for(let j=0;j<17;j++) box(lx+75+5*j,yy,4,5,j<active?color:edge);
     text(shares?n.toFixed(1)+'%':String(n),lx+sw-10,yy,dim,1,0,'right');
   });
+  if(stats.streak){
+    const {current,longest}=stats.streak;
+    if(![current,longest].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=99999)||current>longest)
+      throw new Error('Invalid streak');
+    const y=ly+64+(small?5:8);
+    box(mx,y,w-mx*2,small?46:32,panel,3);
+    const fire=['.....p....','....pp....','....pop...','..p.poop..','..ppooop.p','.pooyoopp.','.poyyyopp.','.poywyyoop','.ooywwyyo.','..oyywyyo.','...oyyyo..','....ooo...'];
+    const colors={p:pink,o:'#ff985f',y:gold,w:white};
+    fire.forEach((row,j)=>[...row].forEach((c,i)=>{
+      if(colors[c])box(mx+11+i,y+(small?4:9)+j,1,1,colors[c]);
+    }));
+    text('COMMIT STREAK',mx+27,y+(small?7:13),gold,1,1);
+    for(const [i,[key,n]] of [['CURRENT',current],['BEST',longest]].entries()){
+      const x=small?mx+10+i*96:mx+148+i*128;
+      const row=y+(small?24:9);
+      text(key,x,row+4,dim);
+      const unit=n===1?'DAY':'DAYS',color=i?purple:mint;
+      const end=x+(small?86:117),digits=String(n);
+      const size=width(digits,1)*2+width(unit)+3>(small?48:77)?1:2;
+      text(digits,end-width(unit)-3,row+(size===1?4:0),color,size,1,'right');
+      text(unit,end,row+4,color,1,0,'right');
+      if(i)box(x-(small?5:6),row,1,15,edge);
+    }
+  }
   text('SINCE '+stats.since,tx,h-13,dim,1,1);
   text('AFTERPLAY',w-tx,h-13,mint,1,1,'right');
   return svg(name+' on GitHub',[
     banner, ...focus, 'Inventory: '+inventory.map(id=>inventoryNames[id]).join(', '),
-    ...values.map(([k,v])=>k+' '+v), (shares?'Language shares by code size: ':'Primary languages of original public repositories: ')+
+    ...values.map(([k,v])=>k+' '+v),
+    ...(stats.streak?['Commit streak in days, current '+stats.streak.current+', best '+stats.streak.longest]:[]),
+    (shares?'Language shares by code size: ':'Primary languages of original public repositories: ')+
       lang.map(([l,n])=>l+' '+(shares?n.toFixed(1)+'%':n)).join(', ')
   ].join('. '));
 }

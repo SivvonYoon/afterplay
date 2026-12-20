@@ -8,6 +8,8 @@ const failures=new Map([
   ['Repository list changed','Repository list changed during refresh. Retry.'],
   ['Language list unavailable or truncated','Incomplete language totals.'],
   ['Incomplete commit search','Incomplete commit search. Retry.'],
+  ['Incomplete activity search','Activity data incomplete. Check search coverage or retry later.'],
+  ['Coverage decreased','Combined totals decreased. Verify access before replacing the previous cards.'],
   ['Invalid statistics','Invalid aggregate count.'],
   ['Set the AFTERPLAY_TOKEN Actions secret before enabling private totals','Check the repository Actions secret.']
 ]);

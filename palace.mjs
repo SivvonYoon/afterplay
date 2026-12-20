@@ -122,6 +122,14 @@ function particle(season,phase,f,i,draw) {
 
 function weather(season,phase,frame,icon) {
   const pixels=Array.from({length:48},()=>Array(56).fill(''));
+  // Let a pair of petals pass down the outside edges without touching the cloth.
+  if(icon==='independence'||icon==='liberation'){
+    for(const [x,f] of [[1,frame],[53,(frame+7)%16]]){
+      const y=4+2*f;
+      pixels[y][x]=palettes[season][f<2||f>13?2:0];
+      if(f>2 && f<13)pixels[y+1][x+sway[f]]=palettes[season][1];
+    }
+  }
   const count=[7,10,13,16,12,9][phase];
   for(const [i,[base,shift]] of dots.slice(0,count).entries()) {
     const f=(frame+shift)%16;
@@ -131,6 +139,7 @@ function weather(season,phase,frame,icon) {
     particle(season,phase,f,i,(a,b,color)=>{
       if(icon==='tiger' && x+a<48 && y+b>=6 && y+b<34)return;
       if(icon==='crane' && x+a<23 && y+b>=12 && y+b<22)return;
+      if((icon==='independence'||icon==='liberation') && x+a>=4 && x+a<52 && y+b>=6 && y+b<38)return;
       if(y+b>0 && y+b<45 && x+a>=0 && x+a<56) pixels[y+b][x+a]=color;
     });
   }
