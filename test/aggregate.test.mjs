@@ -64,15 +64,37 @@ test('opt-in refuses missing or insufficient access, changed pages and incomplet
   await assert.rejects(collectStats(owner.login,{includePrivate:true,request:()=>assert.fail()}),/TOKEN/);
   await assert.rejects(collectStats(owner.login,{includePrivate:'false'}),/visibility/);
   await assert.rejects(getAll({login:'somebody'}),/owner/);
-  await assert.rejects(getAll({rows:[records[0]]}),/access/);
+  await assert.rejects(getAll({rows:[records[0]]}));
   await assert.rejects(getAll({rows:[records[1],records[1]]}),/changed/);
-  await assert.rejects(getAll({total:4}),/access/);
+  await assert.rejects(getAll({total:4}));
   await assert.rejects(getAll({incomplete:true}),/Incomplete/);
   const bad=structuredClone(records);
   bad[0].languages.totalCount=102;
   await assert.rejects(getAll({rows:bad}),/truncated/);
   for(const request of [()=>json({errors:[{message:sensitive}]}),()=>({ok:false,status:403})])
     await assert.rejects(collectStats(owner.login,{includePrivate:true,token,request}),e=>!e.message.includes(sensitive));
+});
+
+test('a metadata-only fallback rebuilds totals and rejects incomplete or foreign lists',async()=>{
+  const list=[{owner:{id:7},id:1,private:false,name:'a',fork:false},
+              {owner:{id:7},id:2,private:true,name:'b',fork:false}];
+  const collect=(rows,missing=false)=>collectStats('octocat',{includePrivate:true,token,request:async(url,options)=>{
+    const path=new URL(url).pathname;
+    assert.equal(options.redirect,'error');
+    assert.equal(options.headers.Authorization,'Bearer '+token);
+    if(path==='/user')return json({login:'octocat',id:7,public_repos:1,owned_private_repos:1});
+    if(path==='/user/repos')return json(rows);
+    if(path==='/repos/octocat/a/languages')return json({C:9});
+    if(path==='/repos/octocat/b/languages')return missing?{ok:false,status:403}:json({Python:1});
+    return combined({rows:[records[0]]})(url,options);
+  }});
+  const result=await collect(list);
+  assert.equal(result.repos,2);
+  assert.deepEqual(result.languages,[['C',90],['Python',10]]);
+  await assert.rejects(collect(list.slice(0,1)),/private repository access/);
+  await assert.rejects(collect(list.slice(1)),/totals disagree/);
+  await assert.rejects(collect(list,true),/Language lookup returned HTTP 403/);
+  await assert.rejects(collect([{...list[0],owner:{id:8}}]),/changed/);
 });
 
 test('public mode sends no token and uses language byte shares without forks',async()=>{

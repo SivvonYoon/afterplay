@@ -1,6 +1,6 @@
 {
   "name": "afterplay",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "type": "module",
   "description": "A pixel-art profile with seasonal Korean scenery and aggregate GitHub statistics.",

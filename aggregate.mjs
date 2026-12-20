@@ -38,6 +38,37 @@ function count(n) {
   return n;
 }
 
+// Fine-grained credentials can expose a different set of owned repositories
+// through GraphQL. Rebuild the entire result from REST in that case, without
+// mixing two snapshots or accepting a public-only subset.
+async function restTotals(login,read,minimum) {
+  const owner=await read('/user');
+  if(owner.login?.toLowerCase()!==login.toLowerCase())throw new Error('Profile and token owner must match');
+  const ids=new Set(), sizes=new Map();
+  let privateCount=0;
+  for(let page=1;;page++){
+    const rows=await read('/user/repos?affiliation=owner&visibility=all&sort=full_name&per_page=100&page='+page);
+    if(!Array.isArray(rows))throw new ApiFailure('Invalid repository list.');
+    for(const row of rows){
+      if(row.owner?.id!==owner.id || !owner.id || !row.id || ids.has(row.id) || typeof row.private!=='boolean')
+        throw new Error('Repository list changed');
+      ids.add(row.id);
+      if(row.private)privateCount++;
+      if(row.fork)continue;
+      if(!/^[a-zA-Z0-9_.-]+$/.test(row.name)||['.','..'].includes(row.name))throw new Error('Repository list changed');
+      const langs=await read('/repos/'+login+'/'+encodeURIComponent(row.name)+'/languages');
+      if(!langs || typeof langs!=='object' || Array.isArray(langs))throw new Error('Language list unavailable or truncated');
+      for(const [name,n] of Object.entries(langs))sizes.set(name,(sizes.get(name)||0)+count(n));
+    }
+    if(rows.length<100)break;
+  }
+  if(!privateCount)throw new ApiFailure('No private repository access in either API. Check resource owner and repository selection.');
+  if(ids.size<minimum || ids.size-privateCount!==owner.public_repos ||
+    (Number.isSafeInteger(owner.owned_private_repos)&&privateCount!==owner.owned_private_repos))
+    throw new ApiFailure('Owned repository totals disagree. Existing statistics protected.');
+  return {repos:ids.size,sizes};
+}
+
 export function percentages(totals) {
   const sorted = [...totals].filter(([,n]) => n>0).sort(([a,x],[b,y])=>y-x || a.localeCompare(b,'en'));
   const sum = sorted.reduce((s,[,n])=>s+n,0);
@@ -62,7 +93,8 @@ export async function collectStats(login, {includePrivate=false, token, request=
   }
   if (!token?.trim()) throw new Error('Set the AFTERPLAY_TOKEN Actions secret before enabling private totals');
   async function read(path, options={}) {
-    const stage=path==='/graphql'?'Profile query':'Commit search';
+    const stage=path==='/graphql'?'Profile query':path.startsWith('/search/')?'Commit search':
+      path.startsWith('/repos/')?'Language lookup':path==='/user'?'Account lookup':'Repository lookup';
     let res;
     try {res=await request('https://api.github.com'+path, {
       ...options, redirect:'error', signal:AbortSignal.timeout(30000),
@@ -83,8 +115,8 @@ export async function collectStats(login, {includePrivate=false, token, request=
     return value;
   }
 
-  const seen=new Set(), sizes=new Map(), cursors=new Set();
-  let after=null, repos, followers, since, sawPrivate=false;
+  const seen=new Set(), cursors=new Set();
+  let sizes=new Map(), after=null, repos, followers, since, sawPrivate=false;
   do {
     const {data}=await read('/graphql',{method:'POST',body:JSON.stringify({query,variables:{after}})});
     const viewer=data?.viewer;
@@ -110,7 +142,7 @@ export async function collectStats(login, {includePrivate=false, token, request=
     if (page.pageInfo.hasNextPage && (!after || cursors.has(after))) throw new Error('Pagination stalled');
     cursors.add(after);
   } while(after);
-  if (seen.size!==repos || !sawPrivate) throw new Error('Check access to all owned repositories');
+  if(seen.size!==repos || !sawPrivate)({repos,sizes}=await restTotals(login,read,Math.max(repos,seen.size)));
   const commits=await read('/search/commits?q=author%3A'+login+'&per_page=1');
   if(commits.incomplete_results!==false) throw new Error('Incomplete commit search');
   return {repos,followers,since,commits:count(commits.total_count),languages:percentages(sizes),
