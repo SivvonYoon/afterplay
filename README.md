@@ -1,19 +1,119 @@
 # afterplay
 
-A GitHub profile styled as a pixel game’s results screen. A seasonal palace gate, a skill inventory and a pair of responsive SVGs.
+A GitHub profile styled as a pixel game’s results screen. Korean folk art changes with the calendar above a skill inventory and GitHub stats.
 
 <picture>
   <source media="(max-width: 620px)" srcset="./cards/mobile.svg">
-  <img alt="윤 시 원 Yoon Siwon · Seasonal palace gate, skill inventory, GitHub totals and language shares" src="./cards/desktop.svg" width="100%">
+  <img alt="윤 시 원 Yoon Siwon · Korean seasonal pixel art, skill inventory, GitHub totals and language shares" src="./cards/desktop.svg" width="100%">
 </picture>
 
-[한국어](#한국어) · [English](#english) · [Artwork credits](ARTWORK.md)
+[24절기 · Solar terms](#24절기--solar-terms) · [명절과 기념일 · Holidays](#명절과-기념일--holidays) · [한국어](#한국어) · [English](#english) · [Artwork credits](ARTWORK.md)
+
+## 24절기 · Solar terms
+
+[24절기](https://encykorea.aks.ac.kr/Article/E0049791)는 태양이 하늘에서 한 해 동안 지나는 길을 15도씩 나눠 계절의 변화를 짚는 방법이다. 한 계절에 여섯 절기가 있고, 시작일은 해마다 조금씩 다르다. 절기마다 한국의 공예와 민화에서 그림을 하나씩 골랐다. 우수에는 빗속에서 경주 얼굴무늬 수막새가 미소 짓고, 대한에는 작은 갓을 쓴 호랑이가 곰방대를 문다.
+
+Korea’s traditional calendar marks 24 points along the Sun’s apparent yearly path, six per season. Each scene pairs a term with a Korean craft or folk motif. Look for the smiling Silla roof tile in the first rain and a tiger in a tiny black gat at the end of winter. The dates vary by year.
+
+### 봄 · Spring
+
+<picture>
+  <source media="(max-width: 620px)" srcset="./cards/seasons/spring-mobile.svg">
+  <img width="100%" alt="봄 · 꽃잎과 봄비 — Spring · petals and spring rain. 입춘, 우수, 경칩, 춘분, 청명, 곡우" src="./cards/seasons/spring-desktop.svg">
+</picture>
+
+| 절기 | 계절의 변화 | In season |
+| --- | --- | --- |
+| **입춘** | **꽃신** · 달력에 봄이 든다. 대문에 새봄을 맞는 글귀를 붙이기도 한다. | **Embroidered shoes** · Spring begins. Some households hang a wish for the new season on the gate. |
+| **우수** | **신라의 미소** · 얼음이 풀리고 눈 자리에 비가 내리기 시작할 무렵이다. | **Smiling Silla roof tile** · Ice thaws and rain starts to take the place of snow. |
+| **경칩** | **태극북** · 땅이 풀리며 겨우내 숨어 지내던 개구리와 벌레가 깨어난다. | **Taegeuk drum** · Frogs and insects stir as the ground warms. |
+| **춘분** | **일월오봉도** · 낮과 밤의 길이가 비슷해지고, 이후에는 낮이 더 길어진다. | **Sun, Moon and Five Peaks** · Day and night are nearly equal. Longer days follow. |
+| **청명** | **모란과 나비** · 하늘이 맑아진다는 이름처럼 봄빛이 또렷해지는 때다. | **Peonies and butterfly** · The name evokes clear skies and bright spring light. |
+| **곡우** | **청자 찻잔** · 씨앗을 틔우고 곡식을 키우는 봄비를 기다린다. | **Celadon tea cup** · Spring rains help newly sown grain take root. |
+
+### 여름 · Summer
+
+<picture>
+  <source media="(max-width: 620px)" srcset="./cards/seasons/summer-mobile.svg">
+  <img width="100%" alt="여름 · 반딧불과 여름 바람 — Summer · fireflies and summer breezes. 입하, 소만, 망종, 하지, 소서, 대서" src="./cards/seasons/summer-desktop.svg">
+</picture>
+
+| 절기 | 계절의 변화 | In season |
+| --- | --- | --- |
+| **입하** | **단청** · 여름이 시작되고 나무 그늘이 짙어진다. | **Painted eaves** · Summer begins and the tree canopy thickens. |
+| **소만** | **삼작노리개** · 보리 이삭에 알이 차기 시작하고 들판이 푸르러진다. | **Three-part norigae** · Barley kernels begin to fill as the fields turn green. |
+| **망종** | **비빔밥** · 보리를 베고 논에 모를 옮겨 심느라 일손이 바빠진다. | **Bibimbap** · Barley harvest and rice transplanting overlap. |
+| **하지** | **해태** · 한국에서 해가 떠 있는 시간이 일 년 중 가장 길다. | **Haetae** · Korea sees its longest stretch of daylight. |
+| **소서** | **연꽃무늬 수막새** · 본격적인 더위가 시작되고 습한 날이 잦아진다. | **Lotus roof tile** · Summer heat sets in and humid days become more frequent. |
+| **대서** | **꽃부채** · 한여름의 더위가 절정에 이르는 시기를 가리킨다. | **Floral fan** · The name marks the height of summer heat. |
+
+<picture>
+  <source media="(max-width: 620px)" srcset="./cards/seasons/fireflies-mobile.svg">
+  <img width="100%" alt="여름밤 이름 사이를 나는 반딧불이 · Fireflies passing behind the player name on a summer night" src="./cards/seasons/fireflies-desktop.svg">
+</picture>
+
+여름밤에는 반딧불이가 이름의 획 뒤로 숨었다가 글자 사이로 나온다.
+
+On summer nights, fireflies slip behind the lettering and reappear in the gaps.
+
+### 가을 · Autumn
+
+<picture>
+  <source media="(max-width: 620px)" srcset="./cards/seasons/autumn-mobile.svg">
+  <img width="100%" alt="가을 · 바람에 날리는 잎과 이슬 — Autumn · drifting leaves and dew. 입추, 처서, 백로, 추분, 한로, 상강" src="./cards/seasons/autumn-desktop.svg">
+</picture>
+
+| 절기 | 계절의 변화 | In season |
+| --- | --- | --- |
+| **입추** | **무궁화** · 더위가 남아 있어도 절기상으로는 가을이 시작된다. | **Rose of Sharon** · Autumn begins on the calendar while summer heat lingers. |
+| **처서** | **청사초롱** · 더위가 물러나고 아침저녁 바람이 선선해진다. | **Silk lantern** · Heat eases and cooler breezes return at dawn and dusk. |
+| **백로** | **청자 운학문 매병** · 밤새 풀잎에 맺힌 이슬이 아침빛에 하얗게 보인다. | **Cloud and crane vase** · Dew on the grass catches the morning light. |
+| **추분** | **달항아리** · 낮과 밤의 길이가 다시 비슷해지고 이후에는 밤이 길어진다. | **Moon jar** · Day and night nearly balance again. Longer nights follow. |
+| **한로** | **단풍 든 산** · 공기가 차가워지며 풀잎에 맺히는 이슬도 한층 차가워진다. | **Autumn peaks** · Cooling nights leave a chill in the morning dew. |
+| **상강** | **나전칠기 함** · 서리가 내리기 시작할 무렵으로, 가을의 마지막 절기다. | **Mother-of-pearl box** · The first frosts mark the last solar term of autumn. |
+
+### 겨울 · Winter
+
+[소한과 대한 크게 보기 · Crane and tiger close-up](./cards/seasons/winter-pair.svg)
+
+<picture>
+  <source media="(max-width: 620px)" srcset="./cards/seasons/winter-mobile.svg">
+  <img width="100%" alt="겨울 · 첫눈과 서리, 길어지는 밤 — Winter · snow, frost and long nights. 입동, 소설, 대설, 동지, 소한, 대한" src="./cards/seasons/winter-desktop.svg">
+</picture>
+
+| 절기 | 계절의 변화 | In season |
+| --- | --- | --- |
+| **입동** | **옹기** · 겨울의 시작이다. 이 무렵 김장을 담그며 겨울나기를 준비한다. | **Onggi jars** · Winter begins. Families prepare for the cold with kimjang, the tradition of making and sharing kimchi. |
+| **소설** | **감나무와 까치** · 가벼운 첫눈이 내릴 만한 추위가 찾아온다. | **Magpie and persimmons** · The air turns cold enough for light snow. |
+| **대설** | **경복궁** · 눈이 많이 내릴 때라는 뜻으로, 소설보다 깊어진 겨울을 나타낸다. | **Gyeongbokgung** · Heavy snow gives this term its name as winter deepens. |
+| **동지** | **팥죽** · 한국에서 밤이 가장 길다. 붉은 팥죽을 쑤어 나누는 풍습이 있다. | **Red bean porridge** · The longest night in Korea is traditionally marked with bowls of red bean porridge. |
+| **소한** | **날아가는 학** · 이름은 작은 추위지만, 한국에서는 대한보다 매서운 해도 있다. | **Flying crane** · The lesser cold can bring a sharper chill to Korea than the greater cold that follows. |
+| **대한** | **갓 쓴 호랑이** · 큰 추위라는 뜻이다. 이 절기가 지나면 다시 입춘이 온다. | **Tiger in a gat** · The great cold closes the cycle before spring begins again. |
+
+절기의 뜻과 계절 풍경은 [기상청의 24절기 자료](https://data.kma.go.kr/climate/solarTerms/solarTerms.do?pgmNo=104)와 [국립민속박물관의 세시풍속 자료](https://folkency.nfm.go.kr/topic/detail/6611)를 참고했다. 날짜 계산과 그림 출처는 [제작 기록](ARTWORK.md#seasonal-calendar)에서 확인할 수 있다.
+
+For the calendar data, icon credits and font licenses, see [Artwork and type](ARTWORK.md). Run `node gallery.mjs` to rebuild the gallery offline.
+
+## 명절과 기념일 · Holidays
+
+<picture>
+  <source media="(max-width: 620px)" srcset="./cards/seasons/holidays-mobile.svg">
+  <img width="100%" alt="명절과 기념일 18장 · A silk pouch for Seollal, rabbits making rice cakes for Chuseok and 16 more occasions" src="./cards/seasons/holidays-desktop.svg">
+</picture>
+
+설 연휴에는 복주머니가, 추석 연휴에는 보름달 아래 떡방아를 찧는 토끼가 찾아온다. 어버이날과 스승의 날은 카네이션을 함께 쓰고 현충일의 흰 국화는 고요히 멈춰 있다. 2025년 어린이날과 부처님오신날처럼 두 날이 겹치면 연과 연등이 한 장에 뜬다.
+
+The Seollal pouch and the Chuseok rabbits stay for the three days around each holiday. Carnations mark Parents’ Day and Teachers’ Day. White chrysanthemums stand still on Memorial Day. In 2025, a kite and a lotus lantern shared May 5.
+
+[날짜 규칙](occasions.mjs)은 설정한 시간대의 날짜를 기준으로 양력과 한국 음력의 주요 기념일을 찾고, 윤달에는 같은 명절을 반복하지 않는다. 행사가 끝나면 그날의 절기로 돌아간다. [별도 날짜표](art/observed.json)에는 2025–2028년 한식과 대체공휴일, 일부 선거일·임시공휴일을 넣었다. 새로 공고되는 날짜와 2029년 이후의 예외는 추가해야 한다.
+
+The [calendar](occasions.mjs) follows the selected time zone and the Korean lunar calendar, skipping leap-month repeats. The current solar term returns after each occasion. The [2025–2028 supplement](art/observed.json) covers Hansik, substitute holidays and selected election or temporary holidays. Add new announcements and later exceptions to that file.
 
 ## 한국어
 
 기술은 인벤토리에, GitHub 활동은 결과 화면에 담는다. 별도 서버와 런타임 패키지 없이 Node.js 22 이상으로 실행할 수 있다.
 
-1. [profile.json](profile.json)에 GitHub 사용자명, 표시할 이름, 관심 분야와 기술 목록을 적는다. 영문과 숫자, 기본 기호를 지원한다. 이 예시의 한글 이름에는 갈무리11에서 추출한 세 글자가 추가되어 있다. 기술 ID는 [목록](screen.mjs)의 `inventoryNames`를 참고한다.
+1. [profile.json](profile.json)에 GitHub 사용자명, 표시할 이름, 관심 분야와 기술 목록을 적는다. 한글 이름 뒤에 영문 이름을 적으면 영문은 타이틀에, 한글은 계정명 옆에 표시한다. 이름용 한글 글꼴에는 예시의 세 글자만 들어 있다. 기술 ID는 [목록](screen.mjs)의 `inventoryNames`를 참고한다.
 2. `profile.json`의 `hearts`는 0부터 3까지 반 칸 단위로 지정한다. `2.5`는 두 칸과 세 번째 하트의 왼쪽 절반을 채운다.
 3. `node --test`로 검사하고 `node build.mjs`로 그림 두 장을 만든다.
 4. 아래 예제의 소유자와 브랜치를 자신의 저장소에 맞춰 프로필 README에 넣는다.
@@ -31,8 +131,8 @@ A GitHub profile styled as a pixel game’s results screen. A seasonal palace ga
 
 ### 꾸미기
 
-- `theme`에 `palace`를 쓰면 경복궁 문 주변에 봄 꽃잎, 여름 반딧불, 가을 낙엽, 겨울 눈이 나타난다. 24절기의 현지 날짜에 따라 표현이 달라진다. `planet`은 기존 토성 그림이다.
-- `motion`이 `true`이면 4초마다 16장을 반복한다. 동작 줄이기 설정이나 `false`에서는 한 장만 표시한다. 정수 좌표로 그리며 반응형 너비에 따라 화면에서 한 칸이 차지하는 실제 픽셀 수는 달라질 수 있다.
+- `theme`에 `palace`를 쓰면 절기와 기념일에 따라 그림이 바뀌고 꽃잎, 빗줄기, 반딧불이, 낙엽, 눈이 이름 뒤의 하늘까지 움직인다. 새 장면은 현지 날짜가 바뀐 뒤 첫 갱신부터 표시된다. `planet`은 기존 토성 그림이다.
+- `motion`이 `true`이면 4초 동안 날씨는 16칸, 곰방대 연기는 32칸을 움직인다. 학은 2초마다 32칸으로 날갯짓한다. 동작 줄이기 설정이나 `false`에서는 한 장만 표시한다. 정수 좌표로 그리며 반응형 너비에 따라 화면에서 한 칸이 차지하는 실제 픽셀 수는 달라질 수 있다.
 - `player`에 `"01"`처럼 고정 번호를 넣거나, `"github"`로 계정의 공개 숫자 ID를 쓴다. `"compact"`는 같은 ID를 36진수로 줄여 쓴다. 방문자 정보와 가입 순서를 수집하지 않는다.
 
 ### 갱신 시간 설정
@@ -69,7 +169,7 @@ Combined totals and percentages remain in public Git history even after you swit
 
 ### Personalize the scene
 
-Set `theme` to `palace` for Gyeongbokgung with petals, fireflies, autumn leaves or snow. The 24 solar terms follow the local calendar date at the first refresh that day. Set `theme` to `planet` for the original Saturn. Set `motion` to `false` for a still scene. The 16-frame loop also respects reduced motion. Pixel runs use integer coordinates. At fractional display sizes, the browser may allocate different numbers of screen pixels to adjacent cells.
+Set `theme` to `palace` for Korean seasonal and holiday scenes. Petals, rain, fireflies, leaves and snow move across the entire sky behind the player name. The scene changes at the first refresh on the local date of each occasion or solar term. Set `theme` to `planet` for the original Saturn. Set `motion` to `false` for a still scene. Animations also respect reduced motion. Pixel runs use integer coordinates. At fractional display sizes, the browser may allocate different numbers of screen pixels to adjacent cells.
 
 Choose a fixed `player` label such as `"01"`, `"github"` for the account's [durable public ID](https://docs.github.com/en/rest/users/users#get-a-user-using-their-id), or `"compact"` for the same ID in base 36. No visitor tracking or registration database is involved.
 

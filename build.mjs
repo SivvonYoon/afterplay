@@ -1,13 +1,13 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { playerNumber, readProfile, renderCard } from './index.mjs';
 import { collectStats } from './aggregate.mjs';
-import { solarTerm } from './calendar.mjs';
+import { profileEvent } from './calendar.mjs';
 import { refreshSeason } from './screen.mjs';
 
 const profile = readProfile();
 const mode=(process.env.AFTERPLAY_INCLUDE_PRIVATE || 'false').toLowerCase();
 if (!['true','false'].includes(mode)) throw new Error('Set AFTERPLAY_INCLUDE_PRIVATE to true or false');
-const term=solarTerm();
+const term=profileEvent();
 const layouts=['desktop','mobile'];
 const token=process.env.AFTERPLAY_TOKEN;
 let output;

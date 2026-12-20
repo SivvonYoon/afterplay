@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { solarTerm } from './calendar.mjs';
+import { profileEvent } from './calendar.mjs';
 import { palace } from './palace.mjs';
 import { runs } from './grid.mjs';
 
@@ -21,7 +21,7 @@ const num = n => n < 10000 ? String(n) : Intl.NumberFormat('en', {
   notation:'compact', maximumFractionDigits:1
 }).format(n);
 
-function canvas(w, h) {
+export function canvas(w, h) {
   const lines = [];
   const path = (fill,d) => lines.push(runs(fill,d));
   function box(x,y,a,b,fill,cut=0) {
@@ -64,12 +64,41 @@ function canvas(w, h) {
       lines.join('')+'\n</svg>\n';
   }
   const seasonal=(...args)=>lines.push(sceneBlock(...args));
-  return {box,text,icon,seasonal,svg};
+  const scene=(term,x,y,first)=>lines.push(palace(term,true,x,y,1,{gallery:true,first}));
+  return {box,text,icon,seasonal,scene,svg};
 }
 
-function sceneBlock(login,layout,term,motion) {
+function headline(name,layout) {
+  const small=layout==='mobile',tx=small?13:20,ts=small?2:4;
+  const pair=name.trim().match(/^([가-힣]+(?: +[가-힣]+)*) +([a-zA-Z][ -~]*)$/u);
+  const localName=pair?.[1];
+  const bilingual=!pair && /[가-힣]/u.test(name);
+  const title = bilingual ? name : (pair?.[2] ?? name).toUpperCase();
+  const face=bilingual?2:1;
+  const room = small?132:252;
+  const zoom = Math.min(bilingual?ts/2:ts,Math.floor(room / width(title,face)));
+  if (zoom<1) throw new RangeError('Display name too long');
+  const titleY=small?30:34;
+  let x=tx-zoom+1;
+  const edges=[];
+  for(const c of title) {
+    const [advance,ox,oy,bits,rows]=unit(c,face);
+    if(rows.length) {
+      const j=Math.floor(rows.length/2);
+      if(rows[j])edges.push({x:x+(ox+bits-1-Math.floor(Math.log2(rows[j])))*zoom,y:titleY+(oy+j)*zoom,unit:zoom});
+    }
+    x+=advance*zoom;
+  }
+  const n=Math.min(edges.length,small?2:3);
+  const anchors=Array.from({length:n},(_,i)=>edges[Math.floor(edges.length*(i+.5)/n)]);
+  return {title,zoom,face,titleY,localName,anchors};
+}
+
+function sceneBlock(profile,layout,term) {
+  const {login,motion,name}=profile;
+  const {anchors}=headline(name,layout);
   if (!/^[a-z0-9-]+$/i.test(login)) throw new Error('Invalid profile identifier');
-  const scene=layout==='mobile' ? palace(term,motion,153,12,1) : palace(term,motion,312,-1,2);
+  const scene=layout==='mobile' ? palace(term,motion,153,12,1,{layout,anchors}) : palace(term,motion,312,-1,2,{layout,anchors});
   return '<!--afterplay '+login+' '+layout+'-->'+scene+'<!--/afterplay-->';
 }
 
@@ -81,7 +110,7 @@ export function refreshSeason(svg,profile,layout,term) {
   const from=svg.indexOf(start), stop=svg.indexOf(end,from);
   if (from<0 || stop<from || from!==svg.lastIndexOf(start) || stop!==svg.lastIndexOf(end))
     throw new Error('A matching card is required for a calendar-only update');
-  return svg.slice(0,from)+sceneBlock(profile.login,layout,term,profile.motion)+svg.slice(stop+end.length);
+  return svg.slice(0,from)+sceneBlock(profile,layout,term)+svg.slice(stop+end.length);
 }
 
 function wrap(lines, limit) {
@@ -99,7 +128,7 @@ function wrap(lines, limit) {
 }
 
 // The SVG contains no scripts, remote resources or font dependencies.
-export function renderCard(profile,stats,layout='desktop',term=solarTerm()) {
+export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{bannerOnly=false}={}) {
   if (!['desktop','mobile'].includes(layout)) throw new Error('Unknown layout');
   const {name,login,focus,inventory,hearts=0,theme='planet',motion=false} = profile;
   if (!['planet','palace'].includes(theme) || typeof motion!=='boolean')
@@ -119,7 +148,7 @@ export function renderCard(profile,stats,layout='desktop',term=solarTerm()) {
   const top=small?72:94;
   const focusY=top+10, inventoryY=focusY+Math.ceil(details.length/(small?1:2))*14+9;
   const statsY=inventoryY+rows*47+35;
-  const h=statsY+(small?148:88);
+  const h=bannerOnly?top:statsY+(small?148:88);
   const {box,text,icon,seasonal,svg}=canvas(w,h);
   function sparkle(x,y,c) {
     box(x-2,y,5,1,c); box(x,y-2,1,5,c);
@@ -140,28 +169,32 @@ export function renderCard(profile,stats,layout='desktop',term=solarTerm()) {
   const sky=small?78:173;
   for(const [i,[a,b]] of stars.entries()) {
     const x=w-sky+Math.floor(a*(sky-5)), y=4+Math.floor(b*(top-6));
+    if (theme==='palace' && i===4) continue;
     if (i%4===0) sparkle(x,y,[mint,gold,purple][i%3]);
     else box(x,y,1,1,i%3===0?white:'#8577ae');
   }
-  const tx=small?13:20, ts=small?2:4;
+  // Weather goes behind the HUD, including every glyph and all three hearts.
+  if (theme==='palace') seasonal(profile,layout,term);
+  else icon('planet',w-(small?61:116),small?14:4,white,small?1:2);
+  const tx=small?13:20;
   const player=profile.player ?? '01';
   if (!/^[0-9A-Z]{1,10}$/.test(player)) throw new Error('Resolve playerNumber before rendering');
   const banner='PLAYER '+player;
   const heartsX=tx+Math.max(77,17+width(banner,1)+6);
   label('gamepad',banner,tx,small?13:17,mint);
-  const bilingual=/[가-힣]/u.test(name);
-  const title = bilingual ? name : name.toUpperCase();
-  const face=bilingual?2:1;
-  const room = small?132:252;
-  const zoom = Math.min(bilingual?ts/2:ts,Math.floor(room / width(title,face)));
-  if (zoom<1) throw new RangeError('Display name too long');
-  const titleY=small?30:34;
+  const {title,zoom,face,titleY,localName}=headline(name,layout);
   text(title,tx-zoom+1,titleY+(small?1:2),'#6e549b',zoom,face);
   text(title,tx-zoom+1,titleY,white,zoom,face);
-  const handle='@'+login;
-  text(handle,tx,small?52:69,mint,width(handle)*2<room?2:1,0);
-  if (theme==='palace') seasonal(login,layout,term,motion);
-  else icon('planet',w-(small?61:116),small?14:4,white,small?1:2);
+  const handle='@'+login, subY=small?52:69;
+  const maxLine=small?142:278;
+  const gap=localName ? width(localName,3)+10 : 0;
+  const lineWidth=maxLine-gap;
+  if (width(handle)>lineWidth) throw new RangeError('Account row too long');
+  if (localName) {
+    text(localName,tx,subY-1,white,1,3);
+    box(tx+gap-6,subY,1,9,'#8676ab');
+  }
+  text(handle,tx+gap,subY,mint,width(handle)*2<=lineWidth?2:1,0);
   // Interior of the left lobe on the 12-pixel grid. Mirror it for full hearts.
   const lobe = [[3,2,1],[2,3,3],[2,4,4],[2,5,4],[3,6,3],[4,7,2],[5,8,1]];
   for(let i=0;i<3;i++) {
@@ -174,6 +207,7 @@ export function renderCard(profile,stats,layout='desktop',term=solarTerm()) {
     }
     box(x+2,y+3,2,1,'#ffe3e5');
   }
+  if(bannerOnly)return svg(name,'Summer fireflies crossing behind the player name');
   for(let i=0;i<details.length;i++) {
     const x=tx+(small?0:(i%2)*200);
     const y=focusY+(small?i:Math.floor(i/2))*14+1;

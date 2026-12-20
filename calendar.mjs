@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {occasionOn} from './occasions.mjs';
 
 const calendar=JSON.parse(readFileSync(new URL('./art/solar-terms.json',import.meta.url),'utf8'));
 const settings=readFileSync(new URL('./.github/workflows/refresh.yml',import.meta.url),'utf8');
@@ -18,4 +19,10 @@ export function solarTerm(date=new Date(), zone=timeZone) {
     }
   }
   throw new Error('Incomplete solar calendar');
+}
+
+export function profileEvent(date=new Date(),zone=timeZone) {
+  const term=solarTerm(date,zone);
+  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
+  return occasionOn(day) ?? term;
 }
