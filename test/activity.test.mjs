@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {collectActivity,commitTimes,guardCoverage,rank,streak} from '../activity.mjs';
+import {collectActivity,commitTimes,guardCoverage,describeDecline,rank,streak} from '../activity.mjs';
 import {medal} from '../medal.mjs';
 import {renderCard} from '../screen.mjs';
 
@@ -79,8 +79,27 @@ test('both modes return only the grade and streak, never commit or repository da
 
 test('a smaller combined scope cannot silently replace the same profile',()=>{
   const old='<!--afterplay example desktop-->REPOS 6. COMMITS 10. RANK C.';
-  assert.throws(()=>guardCoverage(old,'example',{repos:5,commits:10}),/decreased/);
-  assert.throws(()=>guardCoverage(old,'example',{repos:6,commits:9}),/decreased/);
+  assert.throws(()=>guardCoverage(old,'example',{repos:5,commits:10}),/Repository coverage decreased/);
+  assert.throws(()=>guardCoverage(old,'example',{repos:6,commits:9}),/Commit coverage decreased/);
   guardCoverage(old,'example',{repos:6,commits:11});
   guardCoverage(old,'another',{repos:1,commits:2});
+});
+
+test('decline reports separate only aggregate matches, never counts, names or errors',async()=>{
+  const old='<desc id="desc">REPOS 13. COMMITS 500. RANK B. Language shares by code size: A&amp;B 100.0%</desc>';
+  const stats={repos:13,commits:150,languages:[['A&B',100]]};
+  const read=async(url,opts)=>{
+    assert.equal(opts.headers.Authorization,undefined);
+    assert.equal(opts.redirect,'error');
+    assert.equal(new URL(url).searchParams.get('q'),'author:example is:public');
+    return {ok:true,json:()=>({total_count:150,incomplete_results:false})};
+  };
+  const match=await describeDecline(old,'example',stats,read);
+  assert.equal(match,'Repository count matches. Language shares match. Commit count decreased. Commit search matches public-only coverage.');
+  const partial=await describeDecline(old,'example',{...stats,repos:12,languages:[['sensitive',100]]},
+    async()=>{throw new Error('sensitive')});
+  assert.equal(partial,'Repository count differs. Language shares differ. Commit count decreased. Public comparison unavailable.');
+  assert.doesNotMatch(match+partial,/\d|sensitive|example|A&B/);
+  assert.equal(await describeDecline(old,'example',{...stats,repos:12,commits:501},()=>assert.fail()),
+    'Repository count differs. Language shares match.');
 });

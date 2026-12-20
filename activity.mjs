@@ -9,8 +9,41 @@ const verify=ok=>{if(!ok)throw new Error('Incomplete activity search')};
 export function guardCoverage(old,login,stats){
   if(!old.includes('<!--afterplay '+login+' desktop-->'))return;
   const match=old.match(/REPOS (\d+)\. COMMITS (\d+)\./);
-  if(match && (stats.repos<Number(match[1])||stats.commits<Number(match[2])))
-    throw new Error('Coverage decreased');
+  if(!match)return;
+  if(stats.repos<Number(match[1]))throw new Error('Repository coverage decreased');
+  if(stats.commits<Number(match[2]))throw new Error('Commit coverage decreased');
+}
+
+// Compare only against the already published aggregates. This diagnostic runs
+// after a rejected refresh. It cannot promote a partial sample to a valid one.
+export async function describeDecline(old,login,stats,request=fetch){
+  checkLogin(login);
+  const previous=old.match(/<desc id="desc">([^<]*)<\/desc>/)?.[1]??'';
+  const totals=previous.match(/REPOS (\d+)\. COMMITS (\d+)\./);
+  if(!totals)return 'No previous totals available.';
+  const shares=stats.languages.map(([name,value])=>name+' '+value.toFixed(1)+'%').join(', ')
+    .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const summary=[
+    stats.repos===Number(totals[1])?'Repository count matches.':'Repository count differs.',
+    previous.endsWith('Language shares by code size: '+shares)?'Language shares match.':'Language shares differ.'
+  ];
+  if(stats.commits<Number(totals[2])){
+    summary.push('Commit count decreased.');
+    try{
+      // Use the public endpoint with no authorization header for a second reading.
+      const query=new URLSearchParams({q:'author:'+login+' is:public',per_page:'1'});
+      const res=await request('https://api.github.com/search/commits?'+query,{
+        headers:{Accept:'application/vnd.github+json','User-Agent':'afterplay-profile'},
+        redirect:'error',signal:AbortSignal.timeout(15000)
+      });
+      if(!res.ok)throw new Error();
+      const data=await res.json();
+      verify(data.incomplete_results===false&&valid(data.total_count));
+      summary.push(stats.commits===data.total_count?'Commit search matches public-only coverage.':
+        'Commit search differs from public-only coverage.');
+    }catch{summary.push('Public comparison unavailable.')}
+  }
+  return summary.join(' ');
 }
 
 // GitHub Readme Stats' thresholds and all-commits medians. We count distinct

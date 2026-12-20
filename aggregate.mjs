@@ -9,7 +9,8 @@ const failures=new Map([
   ['Language list unavailable or truncated','Incomplete language totals.'],
   ['Incomplete commit search','Incomplete commit search. Retry.'],
   ['Incomplete activity search','Activity data incomplete. Check search coverage or retry later.'],
-  ['Coverage decreased','Combined totals decreased. Verify access before replacing the previous cards.'],
+  ['Repository coverage decreased','Owned repository count decreased. Check repository selection.'],
+  ['Commit coverage decreased','Author commit count decreased. Check commit search coverage.'],
   ['Invalid statistics','Invalid aggregate count.'],
   ['Set the AFTERPLAY_TOKEN Actions secret before enabling private totals','Check the repository Actions secret.']
 ]);

@@ -1,7 +1,7 @@
 import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { playerNumber, readProfile, renderCard } from './index.mjs';
 import { collectStats, reportFailure } from './aggregate.mjs';
-import { collectActivity, guardCoverage } from './activity.mjs';
+import { collectActivity, guardCoverage, describeDecline } from './activity.mjs';
 import { profileEvent } from './calendar.mjs';
 import { refreshSeason } from './screen.mjs';
 
@@ -20,7 +20,11 @@ try {
   const stats=await collectStats(profile.login,{includePrivate:combined,token});
   if(combined && actions) {
     const old=await previous('desktop').catch(error=>{if(error.code!=='ENOENT')throw error;return ''});
-    guardCoverage(old,profile.login,stats);
+    try { guardCoverage(old,profile.login,stats); }
+    catch (error) {
+      console.warn('::warning::Scope check. '+await describeDecline(old,profile.login,stats));
+      throw error;
+    }
   }
   Object.assign(stats,await collectActivity(profile.login,stats,{token}));
   output=layouts.map(layout=>[layout,renderCard(profile,stats,layout,term)]);
