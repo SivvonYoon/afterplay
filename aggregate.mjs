@@ -20,6 +20,45 @@ export function reportFailure(error) {
   return failures.get(error?.message)??'Check profile settings and GitHub availability.';
 }
 
+// Manual diagnostics only, after a verified owner and a rejected snapshot.
+// Discard commit responses. Only fixed categories reach the Actions log.
+export async function checkPrivateCommitAccess(login,token,request=fetch) {
+  checkLogin(login);
+  if(!token?.trim())return 'Credential unavailable.';
+  const options=()=>({redirect:'error',signal:AbortSignal.timeout(15000),
+    headers:{Accept:'application/vnd.github+json','User-Agent':'afterplay-profile',
+      Authorization:'Bearer '+token.trim()}});
+  const get=path=>request('https://api.github.com'+path,options());
+  let search='Private search inconclusive.';
+  try{
+    const q=new URLSearchParams({q:'author:'+login+' is:private',per_page:'1'});
+    const response=await get('/search/commits?'+q);
+    if(response.ok){
+      const data=await response.json();
+      if(data.incomplete_results===false && Number.isSafeInteger(data.total_count) && data.total_count>=0)
+        search=data.total_count?'Private search found matches.':'Private search found no matches.';
+    }
+  }catch{}
+  let access='Commit list check inconclusive.';
+  try{
+    const response=await get('/user/repos?affiliation=owner&visibility=private&sort=pushed&per_page=30');
+    if(!response.ok)return search+' '+access;
+    const rows=await response.json();
+    const repo=rows.find(r=>r.private===true && r.fork===false && r.size>0 &&
+      r.owner?.login?.toLowerCase()===login.toLowerCase() && typeof r.name==='string' &&
+      /^[a-zA-Z0-9_.-]+$/.test(r.name) && !['.','..'].includes(r.name));
+    if(!repo)return search+' '+access;
+    const res=await get('/repos/'+login+'/'+encodeURIComponent(repo.name)+'/commits?per_page=1');
+    const required=res.headers.get('x-accepted-github-permissions')||'';
+    await res.body?.cancel();
+    if(res.ok)access='Private commit list readable.';
+    else if(res.status===403 && /(?:^|[,;])\s*contents=read(?:$|[,;])/.test(required))
+      access='Private commit list denied (HTTP 403). GitHub requires Contents read for this endpoint.';
+    else if(res.status===403 || res.status===404)access='Private commit list unavailable.';
+  }catch{}
+  return search+' '+access;
+}
+
 // No repository paths, commit messages or raw counts per language enter a card.
 const query = `query AfterplayTotals($after: String) {
   viewer {

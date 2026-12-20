@@ -128,6 +128,19 @@ function wrap(lines, limit) {
   return result;
 }
 
+// Validate inclusive civil dates without interpreting them in the host's time zone.
+function formatRange(range,n) {
+  if(!n && range==null)return '';
+  const day=s=>{
+    if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))throw new Error('Invalid streak date');
+    const t=Date.parse(s+'T00:00:00Z');
+    if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==s)throw new Error('Invalid streak date');
+    return t/86400000;
+  };
+  if(!n||!range||day(range.end)-day(range.start)+1!==n)throw new Error('Invalid streak interval');
+  return n===1?range.start:range.start+' - '+range.end;
+}
+
 // The SVG contains no scripts, remote resources or font dependencies.
 export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{bannerOnly=false}={}) {
   if (!['desktop','mobile'].includes(layout)) throw new Error('Unknown layout');
@@ -149,7 +162,12 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
   const top=small?72:94;
   const focusY=top+10, inventoryY=focusY+Math.ceil(details.length/(small?1:2))*14+9;
   const statsY=inventoryY+rows*47+35;
-  const h=bannerOnly?top:statsY+(small?148:88)+(stats.streak?(small?52:40):0);
+  const showDates=!bannerOnly && profile.showStreakDates===true && !!stats.streak &&
+    ('currentRange' in stats.streak||'longestRange' in stats.streak);
+  const rangeLabels=showDates?['current','longest'].map(key=>
+    formatRange(stats.streak[key+'Range'],stats.streak[key])):[];
+  const extra=showDates?14:0;
+  const h=bannerOnly?top:statsY+(small?148:88)+(stats.streak?(small?52:40)+extra:0);
   const {box,text,icon,seasonal,svg}=canvas(w,h);
   function sparkle(x,y,c) {
     box(x-2,y,5,1,c); box(x,y-2,1,5,c);
@@ -267,13 +285,13 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
     if(![current,longest].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=99999)||current>longest)
       throw new Error('Invalid streak');
     const y=ly+64+(small?5:8);
-    box(mx,y,w-mx*2,small?46:32,panel,3);
+    box(mx,y,w-mx*2,(small?46:32)+extra,panel,3);
     const fire=['.....p....','....pp....','....pop...','..p.poop..','..ppooop.p','.pooyoopp.','.poyyyopp.','.poywyyoop','.ooywwyyo.','..oyywyyo.','...oyyyo..','....ooo...'];
     const colors={p:pink,o:'#ff985f',y:gold,w:white};
     fire.forEach((row,j)=>[...row].forEach((c,i)=>{
-      if(colors[c])box(mx+11+i,y+(small?4:9)+j,1,1,colors[c]);
+      if(colors[c])box(mx+11+i,y+(small?4:9+extra/2)+j,1,1,colors[c]);
     }));
-    text('COMMIT STREAK',mx+27,y+(small?7:13),gold,1,1);
+    text('COMMIT STREAK',mx+27,y+(small?7:13+extra/2),gold,1,1);
     for(const [i,[key,n]] of [['CURRENT',current],['BEST',longest]].entries()){
       const x=small?mx+10+i*96:mx+148+i*128;
       const row=y+(small?24:9);
@@ -283,7 +301,11 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
       const size=width(digits,1)*2+width(unit)+3>(small?48:77)?1:2;
       text(digits,end-width(unit)-3,row+(size===1?4:0),color,size,1,'right');
       text(unit,end,row+4,color,1,0,'right');
-      if(i)box(x-(small?5:6),row,1,15,edge);
+      if(showDates){
+        const date=rangeLabels[i].split(' - ').map(d=>d.replaceAll('-','.')).join(' - ')||'--';
+        text(date,Math.floor((x+end)/2),row+20,dim,1,0,'center');
+      }
+      if(i)box(x-(small?5:6),row,1,15+extra,edge);
     }
   }
   text('SINCE '+stats.since,tx,h-13,dim,1,1);
@@ -292,6 +314,7 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
     banner, ...focus, 'Inventory: '+inventory.map(id=>inventoryNames[id]).join(', '),
     ...values.map(([k,v])=>k+' '+v),
     ...(stats.streak?['Commit streak in days, current '+stats.streak.current+', best '+stats.streak.longest]:[]),
+    ...(showDates?['Current dates '+(rangeLabels[0]||'none'),'Best dates '+(rangeLabels[1]||'none')]:[]),
     (shares?'Language shares by code size: ':'Primary languages of original public repositories: ')+
       lang.map(([l,n])=>l+' '+(shares?n.toFixed(1)+'%':n)).join(', ')
   ].join('. '));

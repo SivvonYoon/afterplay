@@ -1,8 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {collectStats,percentages,reportFailure} from '../aggregate.mjs';
+import {collectStats,percentages,reportFailure,checkPrivateCommitAccess} from '../aggregate.mjs';
 import {readProfile,renderCard,playerNumber} from '../index.mjs';
 import {offlineProfile} from '../test-support/profile.mjs';
+test('manual permission diagnosis discards commit bodies and masks URLs, headers and errors',async()=>{
+  let cancelled=0;
+  const probe=async(url,opts)=>{
+    const u=new URL(url);
+    assert.equal(u.origin,'https://api.github.com');
+    assert.equal(opts.redirect,'error');
+    assert.equal(opts.headers.Authorization,'Bearer fixture');
+    if(u.pathname==='/search/commits'){
+      assert.equal(u.searchParams.get('q'),'author:example is:private');
+      return {ok:true,json:()=>({total_count:0,incomplete_results:false})};
+    }
+    if(u.pathname==='/user/repos')return {ok:true,json:()=>[
+      {owner:{login:'example'},name:'../escape',size:1,private:true,fork:false},
+      {owner:{login:'other'},name:'foreign',size:1,private:true,fork:false},
+      {owner:{login:'example'},name:'unpublished',size:1,private:true,fork:false}]};
+    assert.equal(u.pathname,'/repos/example/unpublished/commits');
+    return {ok:false,status:403,headers:new Headers({'x-accepted-github-permissions':'contents=read'}),
+      body:{cancel:async()=>{cancelled++}},json:()=>assert.fail()};
+  };
+  const result=await checkPrivateCommitAccess('example','fixture',probe);
+  assert.equal(cancelled,1);
+  assert.equal(result,'Private search found no matches. Private commit list denied (HTTP 403). GitHub requires Contents read for this endpoint.');
+  const failed=await checkPrivateCommitAccess('example','fixture',async()=>{throw new Error('unpublished')});
+  assert.doesNotMatch(result+failed,/unpublished|example|fixture|foreign/);
+  assert.equal(failed,'Private search inconclusive. Commit list check inconclusive.');
+});
 
 const owner={login:'octocat'};
 const json=data=>({ok:true,json:async()=>data});

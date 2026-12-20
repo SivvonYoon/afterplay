@@ -3,6 +3,7 @@
   "name": "윤 시 원 Yoon Siwon",
   "theme": "palace",
   "motion": true,
+  "showStreakDates": true,
   "hearts": 2.5,
   "player": "01",
   "focus": [

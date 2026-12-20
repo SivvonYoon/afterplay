@@ -1,6 +1,6 @@
 import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { playerNumber, readProfile, renderCard } from './index.mjs';
-import { collectStats, reportFailure } from './aggregate.mjs';
+import { collectStats, reportFailure, checkPrivateCommitAccess } from './aggregate.mjs';
 import { collectActivity, guardCoverage, describeDecline } from './activity.mjs';
 import { profileEvent } from './calendar.mjs';
 import { refreshSeason } from './screen.mjs';
@@ -23,6 +23,8 @@ try {
     try { guardCoverage(old,profile.login,stats); }
     catch (error) {
       console.warn('::warning::Scope check. '+await describeDecline(old,profile.login,stats));
+      if(process.env.GITHUB_EVENT_NAME==='workflow_dispatch' && error.message==='Commit coverage decreased')
+        console.warn('::warning::Access check. '+await checkPrivateCommitAccess(profile.login,token));
       throw error;
     }
   }

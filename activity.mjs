@@ -67,13 +67,17 @@ export function streak(times,now=new Date(),zone=timeZone) {
     const d=day(t);
     if(d<=today)days.add(d);
   }
-  let last=-Infinity,run=0,longest=0;
+  let last=-Infinity,run=0,longest=0,bestEnd;
   for(const d of [...days].sort((a,b)=>a-b)){
     run=d===last+1?run+1:1;
     last=d;
-    longest=Math.max(longest,run);
+    // Ascending traversal makes the newest interval win a tie.
+    if(run>=longest){longest=run;bestEnd=d}
   }
-  return {current:today-last<=1?run:0,longest};
+  const current=today-last<=1?run:0;
+  const iso=d=>new Date(d*86400000).toISOString().slice(0,10);
+  const range=(end,n)=>n?{start:iso(end-n+1),end:iso(end)}:null;
+  return {current,longest,currentRange:range(last,current),longestRange:range(bestEnd,longest)};
 }
 
 // Split large results before GitHub's 1,000-result search window. A missing
