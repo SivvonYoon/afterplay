@@ -1,6 +1,10 @@
 {
   "login": "SivvonYoon",
-  "name": "Yoon Siwon",
+  "name": "윤 시 원 Yoon Siwon",
+  "theme": "palace",
+  "motion": true,
+  "hearts": 2.5,
+  "player": "01",
   "focus": [
     "Unmanned Ground Vehicles / Robot Vision",
     "SLAM / Visual SLAM / Active SLAM",

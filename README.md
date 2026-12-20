@@ -1,36 +1,85 @@
 # afterplay
 
-A pixel-art status screen for a GitHub profile. One SVG for desktop, another for phones. Both contain the same public counts and skills.
+A GitHub profile styled as a pixel game’s results screen. A seasonal palace gate, a skill inventory and a pair of responsive SVGs.
 
 <picture>
   <source media="(max-width: 620px)" srcset="./cards/mobile.svg">
-  <img alt="Afterplay profile preview for SivvonYoon, with a skill inventory and public GitHub statistics" src="./cards/desktop.svg" width="100%">
+  <img alt="윤 시 원 Yoon Siwon · Seasonal palace gate, skill inventory, GitHub totals and language shares" src="./cards/desktop.svg" width="100%">
 </picture>
 
 [한국어](#한국어) · [English](#english) · [Artwork credits](ARTWORK.md)
 
 ## 한국어
 
-기술은 인벤토리에, GitHub 공개 활동은 결과 화면에 담는다. 별도 서버와 런타임 패키지 없이 Node.js 22 이상으로 실행할 수 있다.
+기술은 인벤토리에, GitHub 활동은 결과 화면에 담는다. 별도 서버와 런타임 패키지 없이 Node.js 22 이상으로 실행할 수 있다.
 
-1. `profile.json`에 GitHub 사용자명, 표시할 이름, 관심 분야와 기술 목록을 적는다. 내장 글꼴은 영문과 숫자, 기본 기호를 지원한다. 기술 ID는 [목록](screen.mjs)의 `inventoryNames`를 참고한다.
-2. `node --test`로 검사하고 `node build.mjs`로 그림 두 장을 만든다.
-3. 아래 예제의 소유자와 브랜치를 자신의 저장소에 맞춰 프로필 README에 넣는다. [Actions에서 수동 실행](../../actions/workflows/refresh.yml)으로 최신 수치를 반영할 수 있다.
+1. [profile.json](profile.json)에 GitHub 사용자명, 표시할 이름, 관심 분야와 기술 목록을 적는다. 영문과 숫자, 기본 기호를 지원한다. 이 예시의 한글 이름에는 갈무리11에서 추출한 세 글자가 추가되어 있다. 기술 ID는 [목록](screen.mjs)의 `inventoryNames`를 참고한다.
+2. `profile.json`의 `hearts`는 0부터 3까지 반 칸 단위로 지정한다. `2.5`는 두 칸과 세 번째 하트의 왼쪽 절반을 채운다.
+3. `node --test`로 검사하고 `node build.mjs`로 그림 두 장을 만든다.
+4. 아래 예제의 소유자와 브랜치를 자신의 저장소에 맞춰 프로필 README에 넣는다.
 
-공개 저장소 수에는 포크가 포함된다. 커밋은 GitHub 공개 커밋 검색에서 작성자 계정으로 검색된 건수다. 언어 막대는 포크와 주 언어가 없는 저장소를 제외한 뒤, 주 언어별 저장소 수를 센다. 최대 세 언어를 표시하며 오른쪽 숫자는 저장소 수다. 팔로워는 공개 프로필 기준이다. 읽는 도중 목록이 바뀌거나 API가 불완전한 결과를 돌려주면 기존 그림을 유지한다.
+### 집계 범위 선택
+
+| 원하는 범위 | 저장소의 Settings → Secrets and variables → Actions |
+| --- | --- |
+| 공개만 (기본) | Variables 탭에서 `AFTERPLAY_INCLUDE_PRIVATE`를 비워 두거나 `false`로 지정한다. |
+| 공개와 비공개 합산 | Secrets 탭에 `AFTERPLAY_TOKEN`을 저장하고 Variables 탭에서 `AFTERPLAY_INCLUDE_PRIVATE`를 `true`로 설정한다. |
+
+합산할 때는 프로필 소유자 계정에서 [세분화된 토큰](https://github.com/settings/personal-access-tokens/new)을 발급한다. 본인 소유의 모든 저장소를 선택하고 기본 Metadata 읽기 권한만 둔다. 토큰은 [저장소 Actions 비밀값](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)에만 넣는다. 값을 코드, 일반 변수, 실행 로그에 넣지 않는다. 포크는 원본의 비밀값과 선택 설정을 물려받지 않는다.
+
+합계와 언어별 비율은 카드와 공개 커밋 이력에 남는다. 비공개 저장소 이름, 개별 기록, 커밋 메시지, 언어별 바이트 수는 저장하지 않는다. 공개만으로 되돌려도 이전 커밋의 수치는 남는다. 일부 저장소만 허용한 토큰으로는 빠진 저장소를 모두 감지할 수 없다.
+
+### 꾸미기
+
+- `theme`에 `palace`를 쓰면 경복궁 문 주변에 봄 꽃잎, 여름 반딧불, 가을 낙엽, 겨울 눈이 나타난다. 24절기의 현지 날짜에 따라 표현이 달라진다. `planet`은 기존 토성 그림이다.
+- `motion`이 `true`이면 4초마다 16장을 반복한다. 동작 줄이기 설정이나 `false`에서는 한 장만 표시한다. 정수 좌표로 그리며 반응형 너비에 따라 화면에서 한 칸이 차지하는 실제 픽셀 수는 달라질 수 있다.
+- `player`에 `"01"`처럼 고정 번호를 넣거나, `"github"`로 계정의 공개 숫자 ID를 쓴다. `"compact"`는 같은 ID를 36진수로 줄여 쓴다. 방문자 정보와 가입 순서를 수집하지 않는다.
+
+### 갱신 시간 설정
+
+각 저장소는 [갱신 설정](.github/workflows/refresh.yml)의 `timezone`에 지정한 지역에서 매일 오전 8시 17분과 오후 8시 17분에 카드를 갱신한다. 이 프로필은 `Asia/Seoul`을 쓴다. 자신의 저장소에서는 `timezone` 한 줄을 `Europe/Paris`, `America/New_York` 등 원하는 IANA 시간대로 바꾸고 기본 브랜치에 저장한다. 일광 절약 시간도 현지 기준을 따른다. 공개 저장소에서는 선택한 시간대가 보인다.
+
+포크에서 처음 사용할 때는 Actions 탭에서 워크플로와 예약 실행을 활성화한다. [수동 실행](../../actions/workflows/refresh.yml)도 가능하다. 결과가 달라진 경우에만 카드 파일을 커밋한다. [GitHub 예약 실행](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)은 혼잡할 때 지연될 수 있고, 공개 저장소에서 60일 동안 활동이 없으면 자동으로 비활성화된다.
+
+저장소 수는 본인 소유 포크를 포함한다. 커밋 수는 선택한 범위에서 GitHub가 검색한 작성자 기준 합계다. 모든 브랜치의 합이나 기여 달력과 다를 수 있다. 언어는 포크를 제외한 본인 소유 저장소의 코드 바이트 수로 합산한다. 상위 세 언어와 나머지 비율의 합은 100%다. 팔로워는 공개 프로필 기준이다. 권한 오류나 불완전한 응답이 오면 기존 그림을 유지한다. 합산을 켜고 비밀값을 아직 등록하지 않았다면 기존 카드의 계절 그림만 갱신하고 Actions에 경고를 남긴다.
 
 ## English
 
-Set the account, display name, focus lines and skill IDs in [profile.json](profile.json). Labels use printable ASCII. Use Node.js 22 or later. The project has no runtime dependencies.
+Set the account, display name, focus lines and skill IDs in [profile.json](profile.json). Labels use printable ASCII. The demo also bundles three Korean glyphs for the display name. Use Node.js 22 or later. The project has no runtime dependencies.
+
+Set `hearts` from 0 to 3 in half-heart steps. For example, `2.5` fills two hearts and the left half of the third. This is a display preference and stays the same when the stats refresh.
 
 ```sh
 node --test
 node build.mjs
 ```
 
-The build uses anonymous GitHub requests. It stores no API responses, repository names, commit messages or credentials. The Actions workflow uses the repository token only for checkout and publishing the two cards when their contents change. Use [Run workflow](../../actions/workflows/refresh.yml) to refresh them.
+### Choose which statistics to share
 
-The repo count includes public forks. Commits are the [public search](https://docs.github.com/en/rest/search/search#search-commits) total for the author. This can differ from the contribution calendar. Followers come from the public user profile. The language bars show the share of original public repositories with each primary language, excluding unclassified repositories. The three most common languages are shown with repository counts. An API error or incomplete result leaves the last successful cards in place.
+Open **Settings → Secrets and variables → Actions** in your copy of the repository.
+
+| Coverage | Actions settings |
+| --- | --- |
+| Public only (default) | Leave `AFTERPLAY_INCLUDE_PRIVATE` unset or set the variable to `false`. |
+| Combined | Add an Actions secret named `AFTERPLAY_TOKEN`, then set the variable `AFTERPLAY_INCLUDE_PRIVATE` to `true`. |
+
+For combined totals, create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) as the profile owner. Choose all your own repositories and keep only read-only Metadata access. Store it only in [Actions secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets). Never put a token in source, plain variables or logs. Review workflow changes before merging them. Forks start with their own settings.
+
+Combined totals and percentages remain in public Git history even after you switch back. The cards omit repository names, private activity details, messages and per-language byte counts. A token limited to a subset of private repositories can silently undercount. An incomplete API result or a rejected token stops publishing. If opt-in is enabled but the secret is missing, Actions warns and updates only the season on a matching existing card.
+
+### Personalize the scene
+
+Set `theme` to `palace` for Gyeongbokgung with petals, fireflies, autumn leaves or snow. The 24 solar terms follow the local calendar date at the first refresh that day. Set `theme` to `planet` for the original Saturn. Set `motion` to `false` for a still scene. The 16-frame loop also respects reduced motion. Pixel runs use integer coordinates. At fractional display sizes, the browser may allocate different numbers of screen pixels to adjacent cells.
+
+Choose a fixed `player` label such as `"01"`, `"github"` for the account's [durable public ID](https://docs.github.com/en/rest/users/users#get-a-user-using-their-id), or `"compact"` for the same ID in base 36. No visitor tracking or registration database is involved.
+
+### Choose your time zone
+
+Each repository refreshes at 08:17 and 20:17 in the time zone set in its [workflow](.github/workflows/refresh.yml). Change the single `timezone` value from `Asia/Seoul` to an IANA zone such as `Europe/Paris` or `America/New_York` and save it on the default branch. GitHub follows local daylight saving rules. This setting is visible in a public repository.
+
+On a fork, enable Actions and scheduled runs in the Actions tab. Use [Run workflow](../../actions/workflows/refresh.yml) for an extra refresh. [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can run late during high load. GitHub disables scheduled workflows after 60 days of inactivity in a public repository.
+
+The repository count includes owned forks. Commits are the author's [GitHub search total](https://docs.github.com/en/rest/search/search#search-commits) within the chosen scope. Search coverage differs from all-branch totals and the contribution calendar. Followers come from the public profile. Language shares use [code bytes](https://docs.github.com/en/rest/repos/repos#list-repository-languages) across owned non-fork repositories, grouped into the top three and Other.
 
 ### Embed
 
@@ -44,11 +93,13 @@ The repo count includes public forks. Commits are the [public search](https://do
 ### Use the renderer
 
 ```js
-import { publicStats, readProfile, renderCard } from './index.mjs';
+import { playerNumber, readProfile, renderCard } from './index.mjs';
+import { collectStats } from './aggregate.mjs';
 
 const profile = readProfile();
-const stats = await publicStats(profile.login);
+profile.player = await playerNumber(profile);
+const stats = await collectStats(profile.login);
 const svg = renderCard(profile, stats, 'desktop');
 ```
 
-The renderer also accepts a local object with `repos`, `commits`, `followers`, `since` and `languages` as a sorted array of language and count pairs. See [tests](test/profile.test.mjs) for a complete offline example.
+The renderer also accepts a local object with `repos`, `commits`, `followers`, `since` and `languages` as a sorted array of pairs. Set `languageUnit` to `percent` for shares. The original `publicStats()` method still reports counts by primary language. See the [offline tests](test/profile.test.mjs).

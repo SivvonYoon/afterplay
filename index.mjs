@@ -16,8 +16,24 @@ export function readProfile(file = new URL('./profile.json', import.meta.url)) {
   return profile;
 }
 
+// Fetch only the account owner's public identifier. A viewer is never tracked.
+export async function playerNumber({login,player='01'},request=fetch) {
+  checkLogin(login);
+  if(typeof player==='string' && /^[0-9]{1,10}$/.test(player)) return player;
+  if (!['github','compact'].includes(player)) throw new Error('Invalid player number option');
+  const res=await request('https://api.github.com/users/'+login,{
+    redirect:'error', signal:AbortSignal.timeout(20000),
+    headers:{Accept:'application/vnd.github+json','User-Agent':'afterplay-profile'}
+  });
+  if (!res.ok) throw new Error('Could not verify the public player ID');
+  const user=await res.json();
+  if (user.login?.toLowerCase()!==login.toLowerCase() || !Number.isSafeInteger(user.id) || user.id<1)
+    throw new Error('Invalid public player ID');
+  return user.id.toString(player==='compact'?36:10).toUpperCase();
+}
+
 // This client sends no credentials. Only aggregate counts reach the renderer.
-export async function publicStats(login, request = fetch) {
+export async function publicStats(login, request = fetch, {bytes = false} = {}) {
   checkLogin(login);
   async function get(path) {
     const res = await request('https://api.github.com' + path, {
@@ -48,7 +64,14 @@ export async function publicStats(login, request = fetch) {
         throw new Error('Unexpected repository visibility or owner');
       if (ids.has(item.id)) throw new Error('Duplicate repository');
       ids.add(item.id);
-      if (!item.fork && item.language)
+      if (item.fork) continue;
+      if (bytes) {
+        if (!/^[\w.-]+$/.test(item.name || '') || ['.', '..'].includes(item.name))
+          throw new Error('Invalid repository identifier');
+        const sizes=await get('/repos/'+login+'/'+encodeURIComponent(item.name)+'/languages');
+        for (const [language,n] of Object.entries(sizes))
+          byLanguage.set(language,(byLanguage.get(language) || 0) + count(n));
+      } else if (item.language)
         byLanguage.set(item.language, (byLanguage.get(item.language) || 0) + 1);
     }
   }

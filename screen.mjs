@@ -1,4 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { solarTerm } from './calendar.mjs';
+import { palace } from './palace.mjs';
+import { runs } from './grid.mjs';
 
 const art = file => JSON.parse(readFileSync(new URL('./art/' + file, import.meta.url), 'utf8'));
 const fonts = art('type.json');
@@ -20,12 +23,13 @@ const num = n => n < 10000 ? String(n) : Intl.NumberFormat('en', {
 
 function canvas(w, h) {
   const lines = [];
-  const path = (fill,d) => lines.push('<path fill="' + fill + '" d="' + d + '"/>');
+  const path = (fill,d) => lines.push(runs(fill,d));
   function box(x,y,a,b,fill,cut=0) {
     const i = cut;
     if (!i) { path(fill, 'M'+x+' '+y+'h'+a+'v'+b+'H'+x+'Z'); return; }
-    path(fill, 'M'+(x+i)+' '+y+'h'+(a-2*i)+'v'+i+'h'+i+'v'+(b-2*i)+'h-'+i+'v'+i+
-      'H'+(x+i)+'v-'+i+'h-'+i+'V'+(y+i)+'h'+i+'Z');
+    box(x+i,y,a-2*i,i,fill);
+    box(x,y+i,a,b-2*i,fill);
+    box(x+i,y+b-i,a-2*i,i,fill);
   }
   function text(str,x,y,color=white,size=1,face=0,align='left') {
     const length = width(str,face)*size;
@@ -59,7 +63,25 @@ function canvas(w, h) {
       '<title id="title">'+xml(title)+'</title><desc id="desc">'+xml(description)+'</desc>\n'+
       lines.join('')+'\n</svg>\n';
   }
-  return {box,text,icon,svg};
+  const seasonal=(...args)=>lines.push(sceneBlock(...args));
+  return {box,text,icon,seasonal,svg};
+}
+
+function sceneBlock(login,layout,term,motion) {
+  if (!/^[a-z0-9-]+$/i.test(login)) throw new Error('Invalid profile identifier');
+  const scene=layout==='mobile' ? palace(term,motion,153,12,1) : palace(term,motion,312,-1,2);
+  return '<!--afterplay '+login+' '+layout+'-->'+scene+'<!--/afterplay-->';
+}
+
+// A missing secret can never downgrade the published totals to public-only.
+// Restrict a calendar-only run to its existing slot in this owner's two cards.
+export function refreshSeason(svg,profile,layout,term) {
+  if (profile.theme!=='palace') return svg;
+  const start='<!--afterplay '+profile.login+' '+layout+'-->', end='<!--/afterplay-->';
+  const from=svg.indexOf(start), stop=svg.indexOf(end,from);
+  if (from<0 || stop<from || from!==svg.lastIndexOf(start) || stop!==svg.lastIndexOf(end))
+    throw new Error('A matching card is required for a calendar-only update');
+  return svg.slice(0,from)+sceneBlock(profile.login,layout,term,profile.motion)+svg.slice(stop+end.length);
 }
 
 function wrap(lines, limit) {
@@ -76,14 +98,20 @@ function wrap(lines, limit) {
   return result;
 }
 
-// A complete screen is a static SVG. It contains no scripts, remote resources or fonts.
-export function renderCard(profile,stats,layout='desktop') {
+// The SVG contains no scripts, remote resources or font dependencies.
+export function renderCard(profile,stats,layout='desktop',term=solarTerm()) {
   if (!['desktop','mobile'].includes(layout)) throw new Error('Unknown layout');
-  const {name,login,focus,inventory} = profile;
+  const {name,login,focus,inventory,hearts=0,theme='planet',motion=false} = profile;
+  if (!['planet','palace'].includes(theme) || typeof motion!=='boolean')
+    throw new Error('Invalid theme or motion setting');
+  if (!Number.isInteger(hearts*2) || typeof hearts!=='number' || hearts<0 || hearts>3)
+    throw new RangeError('Hearts must be between 0 and 3 in half-heart steps');
   if (!Array.isArray(inventory) || inventory.length>40 ||
       inventory.some(id=>!Object.hasOwn(inventoryNames,id))) throw new Error('Invalid inventory');
+  if (typeof name!=='string' || !name.trim() || [...name].some(c=>!Object.hasOwn(fonts[2],c)))
+    throw new Error('Display name contains a glyph outside the bundled font subset');
   if (!Array.isArray(focus) || !focus.length || focus.length>6 ||
-      [name,login,...focus].some(s=>typeof s!=='string'||!s.trim()||!/^[ -~]+$/.test(s)||s.length>120))
+      [login,...focus].some(s=>typeof s!=='string'||!s.trim()||!/^[ -~]+$/.test(s)||s.length>120))
     throw new Error('Use short, printable ASCII labels');
   const small=layout==='mobile', w=small?216:432, cols=small?5:10;
   const rows=Math.ceil(inventory.length/cols);
@@ -91,8 +119,8 @@ export function renderCard(profile,stats,layout='desktop') {
   const top=small?72:94;
   const focusY=top+10, inventoryY=focusY+Math.ceil(details.length/(small?1:2))*14+9;
   const statsY=inventoryY+rows*47+35;
-  const h=statsY+(small?139:86);
-  const {box,text,icon,svg}=canvas(w,h);
+  const h=statsY+(small?148:88);
+  const {box,text,icon,seasonal,svg}=canvas(w,h);
   function sparkle(x,y,c) {
     box(x-2,y,5,1,c); box(x,y-2,1,5,c);
   }
@@ -116,18 +144,36 @@ export function renderCard(profile,stats,layout='desktop') {
     else box(x,y,1,1,i%3===0?white:'#8577ae');
   }
   const tx=small?13:20, ts=small?2:4;
-  label('gamepad','PLAYER 01',tx,small?13:17,mint);
-  const title = name.toUpperCase();
+  const player=profile.player ?? '01';
+  if (!/^[0-9A-Z]{1,10}$/.test(player)) throw new Error('Resolve playerNumber before rendering');
+  const banner='PLAYER '+player;
+  const heartsX=tx+Math.max(77,17+width(banner,1)+6);
+  label('gamepad',banner,tx,small?13:17,mint);
+  const bilingual=/[가-힣]/u.test(name);
+  const title = bilingual ? name : name.toUpperCase();
+  const face=bilingual?2:1;
   const room = small?132:252;
-  const zoom = Math.min(ts,Math.floor(room / width(title,1)));
+  const zoom = Math.min(bilingual?ts/2:ts,Math.floor(room / width(title,face)));
   if (zoom<1) throw new RangeError('Display name too long');
   const titleY=small?30:34;
-  text(title,tx-zoom+1,titleY+2,'#6e549b',zoom,1);
-  text(title,tx-zoom+1,titleY,white,zoom,1);
+  text(title,tx-zoom+1,titleY+(small?1:2),'#6e549b',zoom,face);
+  text(title,tx-zoom+1,titleY,white,zoom,face);
   const handle='@'+login;
   text(handle,tx,small?52:69,mint,width(handle)*2<room?2:1,0);
-  icon('planet',w-(small?61:116),small?14:4,white,small?1:2);
-  for(let i=0;i<3;i++)icon('heart',tx+77+14*i,small?9:13,pink);
+  if (theme==='palace') seasonal(login,layout,term,motion);
+  else icon('planet',w-(small?61:116),small?14:4,white,small?1:2);
+  // Interior of the left lobe on the 12-pixel grid. Mirror it for full hearts.
+  const lobe = [[3,2,1],[2,3,3],[2,4,4],[2,5,4],[3,6,3],[4,7,2],[5,8,1]];
+  for(let i=0;i<3;i++) {
+    const x=heartsX+14*i, y=small?9:13;
+    icon('heart',x,y,pink);
+    if(hearts<=i) continue;
+    for(const [left,row,length] of lobe) {
+      box(x+left,y+row,length,1,pink);
+      if(hearts>=i+1) box(x+12-left-length,y+row,length,1,pink);
+    }
+    box(x+2,y+3,2,1,'#ffe3e5');
+  }
   for(let i=0;i<details.length;i++) {
     const x=tx+(small?0:(i%2)*200);
     const y=focusY+(small?i:Math.floor(i/2))*14+1;
@@ -148,8 +194,8 @@ export function renderCard(profile,stats,layout='desktop') {
   });
   const mx=small?7:14, sw=small?w-2*mx:198;
   function tile(x,y,b) { box(x,y,sw,b,panel,3); }
-  tile(mx,statsY,small?56:61);
-  label('trophy','PUBLIC STATS',mx+10,statsY+10,gold);
+  tile(mx,statsY,small?56:64);
+  label('trophy',stats.coverage==='combined'?'GITHUB STATS':'PUBLIC STATS',mx+10,statsY+10,gold);
   const values=[['REPOS',stats.repos],['COMMITS',stats.commits],['FOLLOWERS',stats.followers]];
   for(const [k,[tag,value]] of values.entries()) {
     const x=mx+Math.floor(sw*(k+.5)/3);
@@ -158,25 +204,29 @@ export function renderCard(profile,stats,layout='desktop') {
     if(k) box(mx+Math.floor(sw*k/3),statsY+24,1,26,edge);
   }
   const lx=small?mx:w-mx-sw, ly=small?statsY+61:statsY;
-  tile(lx,ly,small?56:61);
+  tile(lx,ly,64);
   label('code','LANGUAGES',lx+10,ly+10,purple);
-  const lang=stats.languages.slice(0,3);
+  const shares=stats.languageUnit==='percent';
+  const lang=stats.languages.slice(0,shares?4:3);
   const total=stats.languages.reduce((s,[,v])=>s+v,0);
-  if (!lang.length) text('No primary language yet',lx+10,ly+30,dim);
+  if (!lang.length) text('No language data yet',lx+10,ly+30,dim);
   lang.forEach(([lang,n],i)=>{
-    const yy=ly+23+i*11, color=[mint,purple,gold][i];
+    const yy=ly+(lang.length===4?22+i*10:23+i*11), color=[mint,purple,gold,blue][i];
     let tag=lang;
-    if(width(tag)>63) tag=tag.slice(0,10)+'..';
+    if(width(tag)>62) {
+      while(width(tag+'..')>62) tag=tag.slice(0,-1);
+      tag+='..';
+    }
     text(tag,lx+11,yy,white);
-    const active=Math.round(n/total*19);
-    for(let j=0;j<19;j++) box(lx+80+5*j,yy,4,5,j<active?color:edge);
-    text(String(n),lx+sw-10,yy,dim,1,0,'right');
+    const active=total ? Math.round(n/total*17) : 0;
+    for(let j=0;j<17;j++) box(lx+75+5*j,yy,4,5,j<active?color:edge);
+    text(shares?n.toFixed(1)+'%':String(n),lx+sw-10,yy,dim,1,0,'right');
   });
   text('SINCE '+stats.since,tx,h-13,dim,1,1);
   text('AFTERPLAY',w-tx,h-13,mint,1,1,'right');
   return svg(name+' on GitHub',[
-    ...focus, 'Inventory: '+inventory.map(id=>inventoryNames[id]).join(', '),
-    ...values.map(([k,v])=>k+' '+v), 'Primary languages of original public repositories: '+
-      lang.map(([l,n])=>l+' '+n).join(', ')
+    banner, ...focus, 'Inventory: '+inventory.map(id=>inventoryNames[id]).join(', '),
+    ...values.map(([k,v])=>k+' '+v), (shares?'Language shares by code size: ':'Primary languages of original public repositories: ')+
+      lang.map(([l,n])=>l+' '+(shares?n.toFixed(1)+'%':n)).join(', ')
   ].join('. '));
 }

@@ -1,6 +1,10 @@
 name: Refresh profile cards
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 8,20 * * *'
+      # Choose an IANA time zone for this profile. GitHub applies local DST rules.
+      timezone: 'Asia/Seoul'
 
 permissions:
   contents: write
@@ -21,7 +25,11 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: node --test
-      - run: node build.mjs
+      - name: Render the selected statistics
+        env:
+          AFTERPLAY_INCLUDE_PRIVATE: ${{ vars.AFTERPLAY_INCLUDE_PRIVATE || 'false' }}
+          AFTERPLAY_TOKEN: ${{ vars.AFTERPLAY_INCLUDE_PRIVATE == 'true' && secrets.AFTERPLAY_TOKEN || '' }}
+        run: node build.mjs
       - name: Update the two cards when their contents change
         run: |
           git add -- cards/desktop.svg cards/mobile.svg

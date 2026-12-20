@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {collectStats,percentages} from '../aggregate.mjs';
+import {readProfile,renderCard,playerNumber} from '../index.mjs';
+
+const owner={login:'octocat'};
+const json=data=>({ok:true,json:async()=>data});
+const sensitive='must-never-appear';
+const node=(id,hidden,bytes,fork=false)=>({
+  id:'internal-'+id,isPrivate:hidden,isFork:fork,name:sensitive,
+  languages:{totalCount:Object.keys(bytes).length,edges:Object.entries(bytes).map(([name,size])=>({size,node:{name}}))}
+});
+const records=[node(1,false,{Python:9090,Java:1010}),node(2,true,{HTML:5050,C:3333,Python:1717}),node(3,true,{Assembly:65200},true)];
+const token='fixture-value';
+function combined({login=owner.login,rows=records,total=rows.length,incomplete=false}={}) {
+  return async(url,options)=>{
+    const path=new URL(url);
+    assert.equal(path.origin,'https://api.github.com');
+    assert.equal(options.redirect,'error');
+    assert.equal(options.headers.Authorization,'Bearer '+token);
+    if(path.pathname==='/search/commits'){
+      assert.equal(path.searchParams.get('q'),'author:octocat');
+      return json({total_count:4242,incomplete_results:incomplete,items:[{message:sensitive}]});
+    }
+    assert.equal(path.pathname,'/graphql');
+    const {query,variables}=JSON.parse(options.body);
+    assert.doesNotMatch(query,/nameWithOwner|url|description|history|message/);
+    const index=Number(variables.after);
+    const last=index+1===rows.length;
+    const repositories={totalCount:total,nodes:[rows[index]],pageInfo:{hasNextPage:!last,endCursor:last?null:String(index+1)}};
+    return json({data:{viewer:{login,createdAt:'2020-03-01T00:00Z',followers:{totalCount:12},repositories}}});
+  };
+}
+const getAll=(spec={})=>collectStats(owner.login,{includePrivate:true,token,request:combined(spec)});
+
+test('combined card includes only the totals and rounded shares, including paginated private languages',async()=>{
+  const stats=await getAll();
+  assert.deepEqual(stats,{repos:3,commits:4242,followers:12,since:2020,languages:[
+    ['Python',53.5],['HTML',25],['C',16.5],['Other',5]
+  ],coverage:'combined',languageUnit:'percent'});
+  for(const layout of ['desktop','mobile']){
+    const svg=renderCard(readProfile(),stats,layout);
+    assert.match(svg,/Python 53\.5%, HTML 25\.0%, C 16\.5%, Other 5\.0%/);
+    assert.doesNotMatch(svg,/must-never-appear|internal-|fixture-value|Assembly|nameWithOwner/);
+  }
+});
+
+test('opt-in refuses missing or insufficient access, changed pages and incomplete searches',async()=>{
+  await assert.rejects(collectStats(owner.login,{includePrivate:true,request:()=>assert.fail()}),/TOKEN/);
+  await assert.rejects(collectStats(owner.login,{includePrivate:'false'}),/visibility/);
+  await assert.rejects(getAll({login:'somebody'}),/owner/);
+  await assert.rejects(getAll({rows:[records[0]]}),/access/);
+  await assert.rejects(getAll({rows:[records[1],records[1]]}),/changed/);
+  await assert.rejects(getAll({total:4}),/access/);
+  await assert.rejects(getAll({incomplete:true}),/Incomplete/);
+  const bad=structuredClone(records);
+  bad[0].languages.totalCount=102;
+  await assert.rejects(getAll({rows:bad}),/truncated/);
+  for(const request of [()=>json({errors:[{message:sensitive}]}),()=>({ok:false,status:403})])
+    await assert.rejects(collectStats(owner.login,{includePrivate:true,token,request}),e=>!e.message.includes(sensitive));
+});
+
+test('public mode sends no token and uses language byte shares without forks',async()=>{
+  const request=async(url,options)=>{
+    assert.equal(options.headers.Authorization,undefined);
+    const path=new URL(url);
+    assert.equal(path.origin,'https://api.github.com');
+    if(path.pathname==='/users/octocat') return json({...owner,public_repos:2,created_at:'2022-01-01',followers:5});
+    if(path.pathname==='/search/commits'){
+      assert.equal(path.searchParams.get('q'),'author:octocat is:public');
+      return json({total_count:12,incomplete_results:false});
+    }
+    if(path.pathname==='/users/octocat/repos') return json([1,2].map(id=>({
+      id,name:'test'+id,owner,fork:id===2,visibility:'public',private:false
+    })));
+    assert.equal(path.pathname,'/repos/octocat/test1/languages');
+    return json({Python:10,HTML:20});
+  };
+  const stats=await collectStats(owner.login,{token,request});
+  assert.equal(stats.coverage,'public');
+  assert.deepEqual(stats.languages,[['HTML',66.7],['Python',33.3]]);
+});
+
+test('rounding preserves 100.0 percent including Other, and handles empty languages',()=>{
+  assert.deepEqual(percentages(new Map()),[]);
+  for(let i=1;i<=100;i++){
+    const shares=percentages(Array.from({length:i},(_,index)=>[String(index),index+1]));
+    assert.equal(shares.reduce((sum,[,v])=>sum+Math.round(v*10),0),1000);
+    assert.ok(shares.length<=4);
+  }
+});
+
+test('player numbers use the complete public ID and survive a rename without tracking readers',async()=>{
+  const request=async(url,o)=>{
+    assert.equal(o.headers.Authorization,undefined);
+    return json({login:url.split('/').pop(),id:123456789});
+  };
+  assert.equal(await playerNumber(owner,()=>assert.fail()),'01');
+  for(const login of ['octocat','renamed']) {
+    assert.equal(await playerNumber({login,player:'github'},request),'123456789');
+    assert.equal(Number.parseInt(await playerNumber({login,player:'compact'},request),36),123456789);
+  }
+  await assert.rejects(playerNumber({...owner,player:'github'},()=>json({login:'foreign',id:1})),/Invalid/);
+  await assert.rejects(playerNumber({...owner,player:'invalid'}),/Invalid/);
+});

@@ -55,7 +55,7 @@ test('both cards are deterministic, self-contained and expose the same descripti
     const svg=renderCard(profile,stats,mode);
     assert.equal(svg,renderCard(profile,stats,mode));
     assert.match(svg,/shape-rendering="crispEdges"/);
-    assert.doesNotMatch(svg,/script|foreignObject|href=|<image|<style|NaN|undefined|Infinity|redacted/i);
+    assert.doesNotMatch(svg,/<script|foreignObject|href=|<image|url\(|@import|NaN|undefined|Infinity|redacted/i);
     assert.match(svg,/COMMITS 1234/);
     return svg.match(/<desc id="desc">(.+?)<\/desc>/)[1];
   });
@@ -79,5 +79,18 @@ test('small and large accounts render with consistent alignment',()=>{
         followers:count,languages:[['C++',count || 1]]},layout);
       assert.ok(svg.endsWith('</svg>\n'));
     }
+  }
+});
+
+test('hearts use half steps and keep their fill across statistics updates',()=>{
+  for(const layout of ['desktop','mobile']) {
+    const card = (hearts,counts=stats) => renderCard({...profile,hearts},counts,layout);
+    for(const invalid of [-.5,.25,3.5,'2.5',null,NaN]) assert.throws(()=>card(invalid),/Hearts/);
+    const variants = Array.from({length:7},(_,i)=>card(i/2));
+    assert.equal(new Set(variants).size,7);
+    const fills = svg => (svg.match(/fill="#ff7799"/g)||[]).length;
+    const half = fills(variants[5]);
+    assert.equal(half,fills(card(2.5,{...stats,commits:12345})));
+    assert.equal(half-fills(variants[4]),fills(variants[6])-half);
   }
 });
