@@ -4,16 +4,20 @@ The renderer uses local, grid-aligned versions of the following assets. The SVG 
 
 | Source | Contents | Terms |
 | --- | --- | --- |
-| [Skill Icons](https://github.com/tandpfun/skill-icons/tree/main/icons) | ROS, CPP, Python, Matlab, PyTorch, TensorFlow, Anaconda, C, Java, Kotlin, MySQL, Linux, Git, Github, Notion and Discord | [MIT](licenses/Skill-Icons.txt) |
-| [Devicon](https://github.com/devicons/devicon/tree/master/icons) | NumPy, Jupyter and Slack original marks | [MIT](licenses/Devicon.txt) |
+| [Skill Icons](https://github.com/tandpfun/skill-icons/tree/7f7e691e71aec64e8354bf697835e009d1ad80f8/icons) | Skill Icons marks including the language, IDE, design and cloud tools in the [catalog](SKILLS.md) | [MIT](licenses/Skill-Icons.txt) |
+| [Devicon](https://github.com/devicons/devicon/tree/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons) | Additional marks including NumPy, Jupyter, Slack, pandas, Playwright, Xcode and Matplotlib | [MIT](licenses/Devicon.txt) |
 | [Simple Icons](https://simpleicons.org/) | NVIDIA mark for Jetson Orin | [CC0](licenses/Simple-Icons.txt) |
 | [Pixelarticons v1.8.1](https://github.com/halfmage/pixelarticons/tree/v1.8.1/svg) | Gamepad, heart, trophy, grid, code and chevron | [MIT](licenses/Pixelarticons.txt) |
 | [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji/tree/main/assets/Ringed%20planet) | Ringed planet, color | [MIT](licenses/Fluent-Emoji.txt) |
 | [Motive Originals](https://freeicon.dev/icons/gyeongbokgung-gate-draw/) | Gyeongbokgung palace gate. The path was sampled on a 48 × 48 grid and the roof, pillars, masonry and arches were colored separately. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| [Galmuri](https://github.com/quiple/galmuri) | Galmuri11 Bold for the Korean player name and Galmuri11 for the solar-term captions, both at the native 12-pixel size | [OFL](licenses/Galmuri.txt) |
+| [Galmuri](https://github.com/quiple/galmuri) | Galmuri11 and Galmuri11 Bold, both at the native 12-pixel size. The packed table covers all 11,172 modern Hangul syllables and 51 compatibility jamo. | [OFL](licenses/Galmuri.txt) |
 | [Tiny5](https://github.com/google/fonts/tree/main/ofl/tiny5) and [Silkscreen](https://github.com/google/fonts/tree/main/ofl/silkscreen) | Printable ASCII glyphs at the fonts' native pixel step | [Tiny5 OFL](licenses/Tiny5.txt) · [Silkscreen OFL](licenses/Silkscreen.txt) |
 
 The bundled icon paths are compact horizontal pixel runs sampled from the source graphics. The tile backgrounds and palette are adapted for the dark panel. The type table contains rasterized glyph rows. ROS and ROS 2 share a slot. Brand names and marks identify the tools shown and belong to their respective owners.
+
+[Ten original pictograms](scripts/pixel-tools.mjs) stand for MediaPipe, Pillow, sharp, Canvas, Shell, SQL, FFmpeg, SciPy, CUDA and ONNX. These symbols illustrate the tools without reproducing official logos. To rebuild the custom marks and the six full pages plus the remaining icons, run `node scripts/pixel-tools.mjs` and `node scripts/skill-gallery.mjs`.
+
+The two tables in [art/hangul.json](art/hangul.json) include the source font checksums. Maintainers with Pillow and the original Galmuri fonts can regenerate them using `python scripts/pack-hangul.py Galmuri11.ttf Galmuri11-Bold.ttf`. Normal builds read the local tables directly. Only the glyphs used on the card leave the renderer.
 
 ## Korean motifs
 

@@ -1,13 +1,17 @@
 # afterplay
 
-A GitHub profile styled as a pixel game’s results screen. Korean folk art changes with the calendar above a skill inventory and GitHub stats.
+[한국어로 시작](#한국어)  ·  [Quick start](#english)  ·  [310 skill icons](SKILLS.md)
+
+**포크한 뒤 Actions를 한 번 실행하면 내 이름과 기술, GitHub 기록으로 채운 도트 카드가 완성됩니다.**
+
+Fork, enable Actions and run once. Get your own pixel profile with a seasonal Korean scene, a skill inventory and your GitHub stats.
 
 <picture>
   <source media="(max-width: 620px)" srcset="./cards/mobile.svg">
-  <img alt="윤 시 원 Yoon Siwon · Korean seasonal pixel art, skill inventory, GitHub totals, rank, commit streaks and language shares" src="./cards/desktop.svg" width="100%">
+  <img alt="afterplay · Korean seasonal pixel art, skill inventory, GitHub totals, rank, commit streaks and language shares" src="./cards/desktop.svg" width="100%">
 </picture>
 
-[24절기 · Solar terms](#24절기--solar-terms) · [명절과 기념일 · Holidays](#명절과-기념일--holidays) · [한국어](#한국어) · [English](#english) · [Artwork credits](ARTWORK.md)
+[24절기 · Solar terms](#24절기--solar-terms) · [명절과 기념일 · Holidays](#명절과-기념일--holidays) · [한국어](#한국어) · [English](#english) · [기술 310종 · Skills](SKILLS.md) · [Artwork credits](ARTWORK.md)
 
 ## 24절기 · Solar terms
 
@@ -111,12 +115,45 @@ The [calendar](occasions.mjs) follows the selected time zone and the Korean luna
 
 ## 한국어
 
-기술은 인벤토리에, GitHub 활동은 결과 화면에 담는다. 별도 서버와 런타임 패키지 없이 Node.js 22 이상으로 실행할 수 있다.
+### 포크해서 시작하기
 
-1. [profile.json](profile.json)에 GitHub 사용자명, 표시할 이름, 관심 분야와 기술 목록을 적는다. 한글 이름 뒤에 영문 이름을 적으면 영문은 타이틀에, 한글은 계정명 옆에 표시한다. 이름용 한글 글꼴에는 예시의 세 글자만 들어 있다. 기술 ID는 [목록](screen.mjs)의 `inventoryNames`를 참고한다.
-2. `profile.json`의 `hearts`는 0부터 3까지 반 칸 단위로 지정한다. `2.5`는 두 칸과 세 번째 하트의 왼쪽 절반을 채운다.
-3. `node --test`로 검사하고 `node build.mjs`로 그림 두 장을 만든다.
-4. 아래 예제의 소유자와 브랜치를 자신의 저장소에 맞춰 프로필 README에 넣는다.
+1. 개인 계정으로 이 저장소를 **Fork**한다. 파일을 고칠 필요는 없다. 첫 실행 전에는 포크 시점에 복사된 예시 카드가 보인다.
+2. 포크의 **Actions**에서 워크플로를 활성화하고 **Refresh profile cards → Run workflow**를 기본 브랜치에서 실행한다. [GitHub는 포크에서 자동 실행을 기본으로 꺼 둔다](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories).
+3. 성공한 실행의 **Summary**에서 PC·모바일용 `<picture>` 코드를 복사해 본인 프로필 저장소의 `README.md`에 한 번 붙인다. 저장소 이름과 브랜치가 코드에 자동으로 들어간다. 이후에는 같은 주소의 그림만 갱신된다.
+
+실행한 사람과 관계없이 **포크를 소유한 개인 계정**으로 만든다. 공개 프로필 이름이 없으면 계정명을 사용한다. 저장소 수, 커밋 수, 언어 비율, 랭크와 연속 기록도 해당 계정으로 계산한다. 공개 통계에는 개인 토큰이 필요 없다. 조직 소유 저장소는 개인 프로필로 사용하지 않는다.
+
+### 내 이름과 관심사, 기술 설정하기
+
+[기술 310종의 그림과 ID 전체 보기](SKILLS.md) · [설정 파일](profile.json)
+
+![기술 아이콘 예시 30종](./art/skills/preview.svg)
+
+공개 소개와 직접 만든 공개 저장소의 주 언어·주제·설명에서 알려진 키워드를 찾는다. 소개, 주 언어, 주제, 설명 순으로 가중치를 둔다. 관심사는 최대 4개, 기술은 기본 20개를 제안한다. 기술은 숙련도 평가가 아니며 자동 추천이 틀릴 수 있다. 정보가 부족하면 빈 항목을 숨긴다. 소개 원문은 출력하지 않는다. 비공개 저장소와 포크, 보관·비활성화된 프로젝트는 추천에서 제외한다.
+
+원하는 것만 바꾸려면 `profile.json`을 아래 예시처럼 작성한다. `your-login`을 본인 GitHub 계정명으로 바꾼다. 다른 계정의 설정은 적용되지 않는다. 기본 브랜치에 저장하면 카드가 갱신된다.
+
+```json
+{
+  "profiles": {
+    "your-login": {
+      "name": "김나래 Narae Kim",
+      "focus": ["게임 개발", "Graphics & Audio"],
+      "addSkills": ["vscode", "blender", "godot"],
+      "excludeSkills": ["css"],
+      "skillLimit": 15
+    }
+  }
+}
+```
+
+| 원하는 결과 | 내 계정 설정 |
+| --- | --- |
+| 이름·관심사·기술을 자동으로 | 해당 항목을 생략하거나 `"auto"`로 설정한다. 전체 초기화는 `{"profiles": {}}`로 한다. |
+| 한글 이름 | `"name": "김나래"` 또는 `"name": "김나래 Narae Kim"`으로 지정한다. 한영 병기 시 영문은 제목에, 한글은 계정명 옆에 놓인다. 현대 한글 11,172자와 호환 자모 51자, 출력 가능한 ASCII를 지원한다. 긴 제목은 화면 폭에 맞춰 줄인다. |
+| 직접 적은 관심사 | `"focus": ["컴퓨터 비전", "픽셀 아트"]`처럼 최대 6개까지 입력한다. `[]`로 숨긴다. |
+| 직접 고른 순서만 사용 | `"skills": ["rust", "react", "docker", "vscode"]`로 목록을 지정한다. 최대 40개다. `[]`로 숨기려면 `addSkills`도 비운다. |
+| 자동 추천에 추가·제외 | `addSkills`를 맨 앞에 고정한다. `excludeSkills`가 우선하며 중복은 하나로 합친다. `skillLimit`은 0~40으로 설정한다. 고정 기술은 한도보다 많아도 40개까지 유지한다. |
 
 ### 집계 범위 선택
 
@@ -125,15 +162,21 @@ The [calendar](occasions.mjs) follows the selected time zone and the Korean luna
 | 공개만 (기본) | Variables 탭에서 `AFTERPLAY_INCLUDE_PRIVATE`를 비워 두거나 `false`로 지정한다. |
 | 공개와 비공개 합산 | Secrets 탭에 `AFTERPLAY_TOKEN`을 저장하고 Variables 탭에서 `AFTERPLAY_INCLUDE_PRIVATE`를 `true`로 설정한다. |
 
-합산할 때는 프로필 소유자 계정에서 [세분화된 토큰](https://github.com/settings/personal-access-tokens/new)을 발급한다. [Metadata 읽기를 미리 채운 양식](https://github.com/settings/personal-access-tokens/new?name=afterplay-stats&metadata=read&expires_in=90)에서 본인 소유의 모든 저장소를 선택한다. 발급 전에 저장소 범위와 읽기 권한이 모두 표시되는지 확인한다. 저장소 목록과 언어 통계에는 [Metadata 읽기](https://docs.github.com/en/rest/repos/repos#list-repository-languages)가 필요하다. 이 용도로 소스 파일 읽기나 쓰기 권한을 요청하지 않는다. 토큰은 [저장소 Actions 비밀값](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)에만 넣는다. 값을 코드, 일반 변수, 실행 로그에 넣지 않는다. 포크는 원본의 비밀값과 선택 설정을 물려받지 않는다.
+비공개 합산은 선택 사항이다. 본인 소유 저장소에만 접근하는 [세분화된 토큰](https://github.com/settings/personal-access-tokens)을 만들고 필요한 항목에만 읽기 권한을 부여한다. [저장소·언어](https://docs.github.com/en/rest/repos/repos#list-repository-languages)는 `Metadata`, [커밋](https://docs.github.com/en/rest/commits/commits#list-commits)은 `Contents`, [PR·리뷰](https://docs.github.com/en/rest/pulls/reviews#list-reviews-for-a-pull-request)는 `Pull requests`, [이슈](https://docs.github.com/en/rest/issues/issues#list-repository-issues)는 `Issues`를 확인한다. `Contents`는 소스도 읽을 수 있고 PR·이슈 권한은 본문에 접근할 수 있다. 토큰을 `profile.json`이나 코드에 넣지 말고 포크의 Actions 시크릿에만 저장한다. 설정과 워크플로 변경을 검토한 뒤 합산을 켠다. 포크는 원본의 시크릿을 이어받지 않는다.
 
 합계와 언어별 비율, 등급, 연속 커밋 일수는 카드와 공개 커밋 이력에 남는다. 날짜 표시를 켜면 두 기록의 시작일과 종료일도 공개된다. 비공개 저장소 이름, 개별 기록, 커밋 메시지, 언어별 바이트 수는 저장하지 않는다. 공개만으로 되돌려도 이전 커밋의 수치는 남는다. 일부 저장소만 허용한 토큰으로는 빠진 저장소를 모두 감지할 수 없다.
 
 ### 꾸미기
 
+- `hearts`는 0~3 사이의 반 칸 단위로 지정한다. `2.5`는 하트 두 개와 나머지 한 개의 왼쪽 절반을 채운다.
+
 - `theme`에 `palace`를 쓰면 절기와 기념일에 따라 그림이 바뀌고 꽃잎, 빗줄기, 반딧불이, 낙엽, 눈이 이름 뒤의 하늘까지 움직인다. 새 장면은 현지 날짜가 바뀐 뒤 첫 갱신부터 표시된다. `planet`은 기존 토성 그림이다.
 - `motion`이 `true`이면 4초 동안 날씨는 16칸, 곰방대 연기는 32칸을 움직인다. 학은 2초마다 32칸으로 날갯짓한다. 동작 줄이기 설정이나 `false`에서는 한 장만 표시한다. 정수 좌표로 그리며 반응형 너비에 따라 화면에서 한 칸이 차지하는 실제 픽셀 수는 달라질 수 있다.
-- `player`에 `"01"`처럼 고정 번호를 넣거나, `"github"`로 계정의 공개 숫자 ID를 쓴다. `"compact"`는 같은 ID를 36진수로 줄여 쓴다. 방문자 정보와 가입 순서를 수집하지 않는다.
+### PLAYER 번호
+
+첫 제작자는 **001**이다. 새 개인 포크는 기본으로 **002, 003, …** 순서를 받는다. 원본의 [공개 포크 목록](https://docs.github.com/en/rest/repos/forks#list-forks)에서 새로 확인한 계정을 생성 시각 순으로 등록한다. 같은 시각이면 저장소 ID 순서를 따른다. 만약 계정 이름을 바꾸거나 포크를 삭제했다가 다시 만들어도 등록된 번호는 유지된다. GitHub 방문자 수나 실제 실행 횟수를 세지 않는다.
+
+[등록 목록](players.json)은 공개 계정의 숫자 ID에서 계산한 해시를 순서대로 저장한다. 원본 저장소의 [포크 이벤트](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#fork)와 정기 실행에서 갱신한다. 계정명과 이메일은 목록에 쓰지 않는다. 공개 ID를 아는 사람은 해시를 대조할 수 있다. 공개 포크 목록에 없는 로컬 미리보기나 별도 복사본은 `000`으로 표시한다. 목록이 늦게 갱신되면 다음 실행에서 다시 확인한다.
 
 ### 갱신 시간 설정
 
@@ -151,14 +194,44 @@ The [calendar](occasions.mjs) follows the selected time zone and the Korean luna
 
 ## English
 
-Set the account, display name, focus lines and skill IDs in [profile.json](profile.json). Labels use printable ASCII. The demo also bundles three Korean glyphs for the display name. Use Node.js 22 or later. The project has no runtime dependencies.
+### Start with a fork
 
-Set `hearts` from 0 to 3 in half-heart steps. For example, `2.5` fills two hearts and the left half of the third. This is a display preference and stays the same when the stats refresh.
+1. **Fork** this repo to your personal account. You can leave the files unchanged. The copied example remains visible until your first refresh.
+2. Open **Actions** in your fork, enable workflows, then choose **Refresh profile cards → Run workflow** on the default branch. [GitHub disables workflows on new forks by default](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories).
+3. Copy the `<picture>` block from the successful run’s **Summary** to your profile repository’s `README.md`. It includes your actual repository name, branch and both screen sizes. The two image URLs stay the same across refreshes.
 
-```sh
-node --test
-node build.mjs
+The fork owner supplies the identity for the display name, handle, player ID, repositories, commits, languages, rank and streak. A collaborator running the workflow cannot change the identity. Use a personal account. Public mode requires no personal token.
+
+### Edit your name, interests and skills
+
+[Browse all 310 pixel icons and IDs](SKILLS.md) · [Edit profile.json](profile.json)
+
+The picker looks for known terms in your public bio and the main languages, topics and descriptions of your own public projects. It weights those signals in that order and suggests up to four interests and 20 skills by default. These are suggestions, not proficiency scores. It skips forks, private projects, archived and disabled repositories. It leaves empty sections out and never prints the raw bio or descriptions.
+
+To override individual fields, replace `your-login` in this [example configuration](#내-이름과-관심사-기술-설정하기) with your GitHub username. Commit [profile.json](profile.json) to the default branch to refresh. Only the matching account’s entry applies.
+
+| Preference | Setting under your login |
+| --- | --- |
+| Automatic | Omit a field or use `"auto"` for `name`, `focus` or `skills`. Reset everything with `{"profiles": {}}`. |
+| Name | Use `"name": "김나래"` or `"name": "김나래 Narae Kim"`. A bilingual name places English in the title and Hangul beside the handle. All 11,172 modern Hangul syllables, 51 compatibility jamo and printable ASCII are available. Unsupported public names fall back to the login. Long titles are shortened to fit. |
+| Focus | Set up to six lines with `"focus": ["Game design", "Graphics"]`. Use `[]` to hide this section. |
+| Exact order | Set `"skills": ["rust", "react", "docker", "vscode"]` for up to 40 icons. Empty both `skills` and `addSkills` to hide the inventory. |
+| Keep suggestions | Pin IDs first with `addSkills`. Remove IDs with `excludeSkills`, which wins over pins. Duplicates collapse. Set `skillLimit` to 0–40. Pins survive a lower limit, up to 40. |
+
+```json
+{
+  "profiles": {
+    "your-login": {
+      "name": "Kim Narae",
+      "addSkills": ["vscode", "blender", "godot"],
+      "excludeSkills": ["css"],
+      "skillLimit": 15
+    }
+  }
+}
 ```
+
+Set `hearts` from 0 to 3 in half-heart steps. For example, `2.5` fills two hearts and half of the third.
 
 ### Choose which statistics to share
 
@@ -169,7 +242,7 @@ Open **Settings → Secrets and variables → Actions** in your copy of the repo
 | Public only (default) | Leave `AFTERPLAY_INCLUDE_PRIVATE` unset or set the variable to `false`. |
 | Combined | Add an Actions secret named `AFTERPLAY_TOKEN`, then set the variable `AFTERPLAY_INCLUDE_PRIVATE` to `true`. |
 
-For combined totals, create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) as the profile owner. Use the [prefilled Metadata form](https://github.com/settings/personal-access-tokens/new?name=afterplay-stats&metadata=read&expires_in=90) and choose all your own repositories. Check both the repository selection and the read permission before generating the token. GitHub requires [Metadata read access](https://docs.github.com/en/rest/repos/repos#list-repository-languages) for repository and language data. This workflow does not request source file access or write access through that token. Store it only in [Actions secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets). Never put a token in source, plain variables or logs. Review workflow changes before merging them. Forks start with their own settings.
+Private aggregation is optional. Create a [fine-grained token](https://github.com/settings/personal-access-tokens) for your own repositories. Use read-only permissions for the data you want to include. Check `Metadata` for [repositories and languages](https://docs.github.com/en/rest/repos/repos#list-repository-languages), `Contents` for [commits](https://docs.github.com/en/rest/commits/commits#list-commits), `Pull requests` for [PRs and reviews](https://docs.github.com/en/rest/pulls/reviews#list-reviews-for-a-pull-request), and `Issues` for [issues](https://docs.github.com/en/rest/issues/issues#list-repository-issues). Contents access also permits reading source files, and issue and PR permissions grant access to their text. Store the token only as an Actions secret on your own fork. Review changes before enabling combined mode. Forks do not inherit secrets.
 
 Combined totals, percentages, grades and streak lengths remain in public Git history even after you switch back. Enabling dates also publishes the endpoints of both streaks. The cards omit repository names, private activity details, messages and per-language byte counts. A token limited to a subset of private repositories can silently undercount. If combined data is incomplete, Actions keeps the prior totals and can still update the season on a matching card. A failed credential check is visible as a failed run. A decrease in the owned repository or commit count pauses automatic replacement. After an intentional deletion, review a fresh local build and commit both cards to reset the baseline.
 
@@ -177,7 +250,11 @@ Combined totals, percentages, grades and streak lengths remain in public Git his
 
 Set `theme` to `palace` for Korean seasonal and holiday scenes. Petals, rain, fireflies, leaves and snow move across the entire sky behind the player name. The scene changes at the first refresh on the local date of each occasion or solar term. Set `theme` to `planet` for the original Saturn. Set `motion` to `false` for a still scene. Animations also respect reduced motion. Pixel runs use integer coordinates. At fractional display sizes, the browser may allocate different numbers of screen pixels to adjacent cells.
 
-Choose a fixed `player` label such as `"01"`, `"github"` for the account's [durable public ID](https://docs.github.com/en/rest/users/users#get-a-user-using-their-id), or `"compact"` for the same ID in base 36. No visitor tracking or registration database is involved.
+### Player numbers
+
+The creator holds **001**. The default `sequence` mode assigns **002, 003, …** to newly discovered personal accounts in the [public fork network](https://docs.github.com/en/rest/repos/forks#list-forks), ordered by creation time and repository ID within each batch. A rename or a deleted fork does not release a registered number. This counts public fork owners, not visitors or installations.
+
+The source workflow checks [fork events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#fork) and scheduled runs. The public [register](players.json) holds hashes of public numeric account IDs in registration order. It stores no names or emails. Anyone who knows a public ID can compare its hash. A local preview or standalone copy outside the public fork network shows `000`. A fork that is still being indexed is checked again on the next refresh.
 
 ### Choose your time zone
 
@@ -195,23 +272,42 @@ Repository and language access can succeed while private commit search is incomp
 
 ### Embed
 
+실행 요약의 코드를 쓰거나 아래의 `YOUR-LOGIN`과 `YOUR-REPO`, `main`을 본인 계정·저장소·기본 브랜치로 바꾼다.
+
+Use the snippet from your workflow summary or replace `YOUR-LOGIN`, `YOUR-REPO` and `main` below.
+
 ```html
 <picture>
-  <source media="(max-width: 620px)" srcset="https://raw.githubusercontent.com/SivvonYoon/afterplay/main/cards/mobile.svg">
-  <img alt="Pixel profile for SivvonYoon" src="https://raw.githubusercontent.com/SivvonYoon/afterplay/main/cards/desktop.svg" width="100%">
+  <source media="(max-width: 620px)" srcset="https://raw.githubusercontent.com/YOUR-LOGIN/YOUR-REPO/main/cards/mobile.svg">
+  <img alt="Pixel profile for YOUR-LOGIN" src="https://raw.githubusercontent.com/YOUR-LOGIN/YOUR-REPO/main/cards/desktop.svg" width="100%">
 </picture>
+```
+
+### Local build · 로컬 실행
+
+Node.js 22 이상에서 외부 패키지 설치 없이 실행한다. 로컬은 GitHub `origin`의 소유자를 사용한다. 로컬에서 다른 공개 계정을 시험할 때만 `AFTERPLAY_LOGIN`을 설정한다. Actions에서는 포크 소유자가 항상 우선한다. 공개 정보가 많은 계정은 GitHub API 사용량 한도에 따라 시간이 더 걸릴 수 있다.
+
+Use Node.js 22 or later. The renderer has no runtime dependencies. Local builds use the owner of your GitHub `origin`. You can set `AFTERPLAY_LOGIN` locally for a preview. Actions always uses the repository owner. GitHub rate limits can delay larger accounts. A partial search never overwrites a complete snapshot.
+
+```sh
+node --test
+node build.mjs
 ```
 
 ### Use the renderer
 
 ```js
-import { playerNumber, readProfile, renderCard } from './index.mjs';
+import { readProfile, renderCard } from './index.mjs';
+import { personalize, publicReader } from './personalize.mjs';
 import { collectStats } from './aggregate.mjs';
+import { collectActivity } from './activity.mjs';
 
-const profile = readProfile();
-profile.player = await playerNumber(profile);
-const stats = await collectStats(profile.login);
+const config = readProfile();
+const request = publicReader(config.login);
+const profile = await personalize(config, request);
+const stats = await collectStats(profile.login, { request });
+Object.assign(stats, await collectActivity(profile.login, stats, { request }));
 const svg = renderCard(profile, stats, 'desktop');
 ```
 
-The renderer also accepts a local object with `repos`, `commits`, `followers`, `since` and `languages` as a sorted array of pairs. Set `languageUnit` to `percent` for shares. The original `publicStats()` method still reports counts by primary language. See the [offline tests](test/profile.test.mjs).
+[Profile tests](test/fork.test.mjs) · [Offline skill catalog](SKILLS.md) · [Artwork and fonts](ARTWORK.md)

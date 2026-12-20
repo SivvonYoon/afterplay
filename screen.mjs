@@ -3,24 +3,32 @@ import { profileEvent } from './calendar.mjs';
 import { palace } from './palace.mjs';
 import { runs } from './grid.mjs';
 import { medal } from './medal.mjs';
+import { hangulGlyph, cleanText, supportedText } from './hangul.mjs';
+import { inventoryNames, skillCaption } from './skills.mjs';
+export { inventoryNames };
 
 const art = file => JSON.parse(readFileSync(new URL('./art/' + file, import.meta.url), 'utf8'));
 const fonts = art('type.json');
-const icons = art('icons.json');
-export const inventoryNames = Object.freeze({
-  ros:'ROS / ROS 2', jetson:'NVIDIA Jetson Orin', cpp:'C++', python:'Python', matlab:'MATLAB',
-  numpy:'NumPy', pytorch:'PyTorch', tensorflow:'TensorFlow', anaconda:'Anaconda', jupyter:'Jupyter',
-  c:'C', java:'Java', kotlin:'Kotlin', mysql:'MySQL', linux:'Linux', git:'Git',
-  github:'GitHub', slack:'Slack', notion:'Notion', discord:'Discord'
-});
+const icons = {...art('icons.json'),...art('skill-marks.json')};
 const ink='#101321', panel='#191e32', edge='#343b5b', white='#fff6e7', dim='#a6afce';
 const mint='#72f7cd', pink='#ff7799', blue='#90acff', gold='#ffcc77', purple='#baa5ff';
 const xml = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const unit = (ch, f) => fonts[f][ch] || fonts[f]['?'];
+const unit = (ch, f) => {
+  if(fonts[f][ch])return fonts[f][ch];
+  const glyph=hangulGlyph(ch,f===3);
+  if(glyph&&f===0)glyph[2]-=3;
+  return glyph||fonts[f]['?']||fonts[0]['?'];
+};
 const width = (text, f=0) => [...text].reduce((sum,c) => sum + unit(c,f)[0],0);
 const num = n => n < 10000 ? String(n) : Intl.NumberFormat('en', {
   notation:'compact', maximumFractionDigits:1
 }).format(n);
+
+function fit(s,room,face=0) {
+  if(width(s,face)<=room)return s;
+  while(s&&width(s+'..',face)>room)s=s.slice(0,-1);
+  return s.trimEnd()+'..';
+}
 
 export function canvas(w, h) {
   const lines = [];
@@ -73,13 +81,12 @@ function headline(name,layout) {
   const small=layout==='mobile',tx=small?13:20,ts=small?2:4;
   const pair=name.trim().match(/^([가-힣]+(?: +[가-힣]+)*) +([a-zA-Z][ -~]*)$/u);
   const localName=pair?.[1];
-  const bilingual=!pair && /[가-힣]/u.test(name);
-  const title = bilingual ? name : (pair?.[2] ?? name).toUpperCase();
+  const bilingual=!pair && /[가-힣ㄱ-ㅣ]/u.test(name);
   const face=bilingual?2:1;
   const room = small?132:252;
-  const zoom = Math.min(bilingual?ts/2:ts,Math.floor(room / width(title,face)));
-  if (zoom<1) throw new RangeError('Display name too long');
-  const titleY=small?30:34;
+  const title=fit(bilingual?name:(pair?.[2]??name).toUpperCase(),room,face);
+  const zoom=Math.min(bilingual?(small?2:3):ts,Math.floor(room/width(title,face)));
+  const titleY=bilingual?(small?25:29):(small?30:34);
   let x=tx-zoom+1;
   const edges=[];
   for(const c of title) {
@@ -106,7 +113,10 @@ function sceneBlock(profile,layout,term) {
 // A missing secret can never downgrade the published totals to public-only.
 // Restrict a calendar-only run to its existing slot in this owner's two cards.
 export function refreshSeason(svg,profile,layout,term) {
-  if (profile.theme!=='palace') return svg;
+  if (profile.theme!=='palace') {
+    if(!svg.includes('<!--profile '+profile.login+' '+layout+'-->'))throw Error('A matching card is required for a calendar-only update');
+    return svg;
+  }
   const start='<!--afterplay '+profile.login+' '+layout+'-->', end='<!--/afterplay-->';
   const from=svg.indexOf(start), stop=svg.indexOf(end,from);
   if (from<0 || stop<from || from!==svg.lastIndexOf(start) || stop!==svg.lastIndexOf(end))
@@ -119,9 +129,17 @@ function wrap(lines, limit) {
   for(const entry of lines) {
     let line='';
     for (const word of entry.split(' / ')) {
-      if (width(word)>limit) throw new RangeError('Focus word too long');
       if (line && width(line+' / '+word)>limit) { result.push(line); line=''; }
-      line = line ? line+' / '+word : word;
+      let rest=word;
+      while(width(rest)>limit){
+        let k=1;
+        while(k<rest.length&&width(rest.slice(0,k+1))<=limit)k++;
+        const gap=rest.lastIndexOf(' ',k);
+        if(gap>0)k=gap;
+        result.push(rest.slice(0,k));
+        rest=rest.slice(k).trimStart();
+      }
+      line = line ? line+' / '+rest : rest;
     }
     result.push(line);
   }
@@ -144,24 +162,27 @@ function formatRange(range,n) {
 // The SVG contains no scripts, remote resources or font dependencies.
 export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{bannerOnly=false}={}) {
   if (!['desktop','mobile'].includes(layout)) throw new Error('Unknown layout');
-  const {name,login,focus,inventory,hearts=0,theme='planet',motion=false} = profile;
+  const {login,inventory,hearts=0,theme='planet',motion=false} = profile;
+  if(typeof profile.name!=='string'||!Array.isArray(profile.focus)||profile.focus.some(s=>typeof s!=='string'))
+    throw Error('Invalid name or focus');
+  const name=cleanText(profile.name), focus=profile.focus.map(cleanText);
+  profile={...profile,name,focus};
   if (!['planet','palace'].includes(theme) || typeof motion!=='boolean')
     throw new Error('Invalid theme or motion setting');
   if (!Number.isInteger(hearts*2) || typeof hearts!=='number' || hearts<0 || hearts>3)
     throw new RangeError('Hearts must be between 0 and 3 in half-heart steps');
   if (!Array.isArray(inventory) || inventory.length>40 ||
       inventory.some(id=>!Object.hasOwn(inventoryNames,id))) throw new Error('Invalid inventory');
-  if (typeof name!=='string' || !name.trim() || [...name].some(c=>!Object.hasOwn(fonts[2],c)))
-    throw new Error('Display name contains a glyph outside the bundled font subset');
-  if (!Array.isArray(focus) || !focus.length || focus.length>6 ||
-      [login,...focus].some(s=>typeof s!=='string'||!s.trim()||!/^[ -~]+$/.test(s)||s.length>120))
-    throw new Error('Use short, printable ASCII labels');
+  if(name.length>80)throw new RangeError('Display name too long');
+  if(!supportedText(name)||focus.length>6||focus.some(s=>!supportedText(s)||s.length>120))
+    throw Error('Use Hangul or printable ASCII for names and focus');
+  if(!/^[a-z0-9-]{1,39}$/i.test(login)||login.includes('--'))throw Error('Invalid profile identifier');
   const small=layout==='mobile', w=small?216:432, cols=small?5:10;
   const rows=Math.ceil(inventory.length/cols);
   const details=wrap(focus,small?w-40:176);
   const top=small?72:94;
   const focusY=top+10, inventoryY=focusY+Math.ceil(details.length/(small?1:2))*14+9;
-  const statsY=inventoryY+rows*47+35;
+  const statsY=inventoryY+(rows?rows*47+35:0);
   const showDates=!bannerOnly && profile.showStreakDates===true && !!stats.streak &&
     ('currentRange' in stats.streak||'longestRange' in stats.streak);
   const rangeLabels=showDates?['current','longest'].map(key=>
@@ -196,7 +217,7 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
   if (theme==='palace') seasonal(profile,layout,term);
   else icon('planet',w-(small?61:116),small?14:4,white,small?1:2);
   const tx=small?13:20;
-  const player=profile.player ?? '01';
+  const player=profile.player ?? '000';
   if (!/^[0-9A-Z]{1,10}$/.test(player)) throw new Error('Resolve playerNumber before rendering');
   const banner='PLAYER '+player;
   const heartsX=tx+Math.max(77,17+width(banner,1)+6);
@@ -206,14 +227,20 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
   text(title,tx-zoom+1,titleY,white,zoom,face);
   const handle='@'+login, subY=small?52:69;
   const maxLine=small?142:278;
-  const gap=localName ? width(localName,3)+10 : 0;
+  const separate=localName&&width(localName,3)+10+width(handle)>maxLine;
+  const gap=localName&&!separate ? width(localName,3)+10 : 0;
   const lineWidth=maxLine-gap;
-  if (width(handle)>lineWidth) throw new RangeError('Account row too long');
   if (localName) {
-    text(localName,tx,subY-1,white,1,3);
-    box(tx+gap-6,subY,1,9,'#8676ab');
+    text(fit(localName,maxLine,3),tx,subY-(separate?(small?6:9):1),white,1,3);
+    if(!separate)box(tx+gap-6,subY,1,9,'#8676ab');
   }
-  text(handle,tx+gap,subY,mint,width(handle)*2<=lineWidth?2:1,0);
+  const handleY=separate?subY+(small?7:5):subY;
+  if(width(handle)>lineWidth) {
+    let cut=1;
+    while(cut<handle.length&&width(handle.slice(0,cut+1))<=lineWidth)cut++;
+    text(handle.slice(0,cut),tx,handleY,mint);
+    text(handle.slice(cut),tx,handleY+6,mint);
+  }else text(handle,tx+gap,handleY,mint,!separate&&width(handle)*2<=lineWidth?2:1,0);
   // Interior of the left lobe on the 12-pixel grid. Mirror it for full hearts.
   const lobe = [[3,2,1],[2,3,3],[2,4,4],[2,5,4],[3,6,3],[4,7,2],[5,8,1]];
   for(let i=0;i<3;i++) {
@@ -233,16 +260,18 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
     icon('chevron-right',x-2,y-3,[mint,purple,gold,pink][i%4]);
     text(details[i],x+13,y,'#d8dcf4');
   }
-  box(tx,inventoryY-2,w-2*tx,1,edge);
-  label('grid','INVENTORY',tx,inventoryY+11,mint);
-  text(inventory.length+' SLOTS',w-tx,inventoryY+11,dim,1,1,'right');
+  if(rows){
+    box(tx,inventoryY-2,w-2*tx,1,edge);
+    label('grid','INVENTORY',tx,inventoryY+11,mint);
+    text(inventory.length+(inventory.length===1?' SLOT':' SLOTS'),w-tx,inventoryY+11,dim,1,1,'right');
+  }
   const step=small?38:39, start=Math.floor((w-(cols-1)*step-32)/2);
   inventory.forEach((id,k)=>{
     const x=start+(k%cols)*step, y=inventoryY+26+Math.floor(k/cols)*47;
     box(x,y,32,32,edge,2); box(x+1,y+1,30,29,'#23283e',2);
     box(x+3,y+1,26,1,'#3c4463');
     icon(id,x+5,y+5);
-    const caption=({ros:'ROS/2',jetson:'Jetson',tensorflow:'TF',anaconda:'Conda'})[id] || inventoryNames[id];
+    const caption=fit(skillCaption(id),36);
     text(caption,x+16,y+35,dim,1,0,'center');
   });
   const mx=small?7:14, sw=small?w-2*mx:198;
@@ -310,7 +339,7 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
   }
   text('SINCE '+stats.since,tx,h-13,dim,1,1);
   text('AFTERPLAY',w-tx,h-13,mint,1,1,'right');
-  return svg(name+' on GitHub',[
+  const result=svg(name+' on GitHub',[
     banner, ...focus, 'Inventory: '+inventory.map(id=>inventoryNames[id]).join(', '),
     ...values.map(([k,v])=>k+' '+v),
     ...(stats.streak?['Commit streak in days, current '+stats.streak.current+', best '+stats.streak.longest]:[]),
@@ -318,4 +347,5 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
     (shares?'Language shares by code size: ':'Primary languages of original public repositories: ')+
       lang.map(([l,n])=>l+' '+(shares?n.toFixed(1)+'%':n)).join(', ')
   ].join('. '));
+  return theme==='palace'?result:result.replace('</desc>','</desc><!--profile '+login+' '+layout+'-->');
 }

@@ -7,7 +7,7 @@ const verify=ok=>{if(!ok)throw new Error('Incomplete activity search')};
 // A token can lose access while still being valid. A local, reviewed build
 // sets a new baseline after a legitimate deletion or a rewritten history.
 export function guardCoverage(old,login,stats){
-  if(!old.includes('<!--afterplay '+login+' desktop-->'))return;
+  if(!['afterplay','profile'].some(marker=>old.includes('<!--'+marker+' '+login+' desktop-->')))return;
   const match=old.match(/REPOS (\d+)\. COMMITS (\d+)\./);
   if(!match)return;
   if(stats.repos<Number(match[1]))throw new Error('Repository coverage decreased');

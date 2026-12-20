@@ -66,8 +66,8 @@ export function renderFestivals(layout) {
 
 export function summerPreview(layout) {
   // A constant fixture, with no account or activity lookup on forks.
-  const sample={name:'윤 시 원 Yoon Siwon',login:'SivvonYoon',hearts:2.5,theme:'palace',
-    player:'01',motion:true,inventory:[],focus:['Demo']};
+  const sample={name:'한여름 Han Yeoreum',login:'afterplay',hearts:2.5,theme:'palace',
+    player:'000',motion:true,inventory:[],focus:['Demo']};
   return renderCard(sample,{},layout,11,{bannerOnly:true});
 }
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {collectStats,percentages,reportFailure,checkPrivateCommitAccess} from '../aggregate.mjs';
-import {readProfile,renderCard,playerNumber} from '../index.mjs';
+import {renderCard,playerNumber} from '../index.mjs';
 import {offlineProfile} from '../test-support/profile.mjs';
 test('manual permission diagnosis discards commit bodies and masks URLs, headers and errors',async()=>{
   let cancelled=0;
@@ -158,7 +158,7 @@ test('player numbers use the complete public ID and survive a rename without tra
     assert.equal(o.headers.Authorization,undefined);
     return json({login:url.split('/').pop(),id:123456789});
   };
-  assert.equal(await playerNumber(owner,()=>assert.fail()),'01');
+  assert.equal(await playerNumber({...owner,player:'001'},()=>assert.fail()),'001');
   for(const login of ['octocat','renamed']) {
     assert.equal(await playerNumber({login,player:'github'},request),'123456789');
     assert.equal(Number.parseInt(await playerNumber({login,player:'compact'},request),36),123456789);
@@ -170,7 +170,7 @@ test('player numbers use the complete public ID and survive a rename without tra
 test('all player modes build the two profile layouts offline',async()=>{
   const stats=await getAll();
   for(const player of ['01','github','compact']){
-    const profile=await offlineProfile({...readProfile(),player});
+    const profile=await offlineProfile({player});
     for(const layout of ['desktop','mobile']){
       const svg=renderCard(profile,stats,layout);
       assert.ok(svg.includes('PLAYER '+profile.player+'.'));

@@ -1,8 +1,9 @@
-import {playerNumber, readProfile} from '../index.mjs';
+import {playerNumber} from '../index.mjs';
 
-// Resolve the configured player mode just as the build does. Unit tests never
-// contact GitHub and should work when a fork edits its own profile.json.
-export async function offlineProfile(config=readProfile()) {
-  const request=async()=>({ok:true,json:async()=>({login:config.login,id:123456789})});
-  return {...config,player:await playerNumber(config,request)};
+// Keep regression fixtures independent of a fork owner's settings and network.
+export async function offlineProfile(config={}) {
+  const fixture={login:'example',name:'Example',focus:['Projects'],inventory:['python','git'],
+    theme:'palace',motion:true,hearts:2.5,player:'01',...config};
+  const request=async()=>({ok:true,json:async()=>({login:fixture.login,id:123456789})});
+  return {...fixture,player:await playerNumber(fixture,request)};
 }

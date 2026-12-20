@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { sequenceNumber } from './players.mjs';
 
 export { renderCard, inventoryNames } from './screen.mjs';
 
@@ -10,25 +12,63 @@ export function checkLogin(login) {
   return login;
 }
 
-export function readProfile(file = new URL('./profile.json', import.meta.url)) {
-  const profile = JSON.parse(readFileSync(file, 'utf8'));
-  checkLogin(profile.login);
-  return profile;
+// The fork's owner is authoritative. Actors, upstream settings, and manual
+// dispatch inputs cannot point a workflow at a different person's profile.
+export function ownerLogin(env=process.env,remote=()=>{
+  try{return execFileSync('git',['remote','get-url','origin'],{
+    cwd:new URL('.',import.meta.url),encoding:'utf8',stdio:['ignore','pipe','ignore']
+  }).trim()}catch{return ''}
+}) {
+  if(env.GITHUB_ACTIONS==='true'){
+    const owner=checkLogin(env.GITHUB_REPOSITORY_OWNER);
+    if(env.GITHUB_REPOSITORY?.split('/')[0]?.toLowerCase()!==owner.toLowerCase())
+      throw Error('Repository and owner disagree');
+    return owner;
+  }
+  if(env.AFTERPLAY_LOGIN)return checkLogin(env.AFTERPLAY_LOGIN);
+  const match=remote().match(/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([^/]+)\/[^/]+\/?$/i);
+  if(!match)throw Error('Set AFTERPLAY_LOGIN or use a GitHub origin');
+  return checkLogin(match[1]);
+}
+
+export function settingsFor(file,login){
+  checkLogin(login);
+  if(!file||typeof file!=='object'||Array.isArray(file))throw Error('Expected profile settings');
+  // Older single-account files are read only for their original owner.
+  const profiles=file.profiles??(file.login?{[file.login]:file}:{});
+  if(!profiles||typeof profiles!=='object'||Array.isArray(profiles))throw Error('Invalid profiles map');
+  const keys=Object.keys(profiles).filter(k=>k.toLowerCase()===login.toLowerCase());
+  if(keys.length>1)throw Error('Duplicate profile owner');
+  const entry=keys.length?profiles[keys[0]]:{};
+  if(!entry||typeof entry!=='object'||Array.isArray(entry))throw Error('Invalid profile settings');
+  if(entry.skills!==undefined&&entry.inventory!==undefined)throw Error('Use either skills or inventory');
+  const {name,focus,inventory,skills,addSkills,excludeSkills,skillLimit,
+    player='sequence',theme='palace',motion=true,hearts=2.5,showStreakDates=true}=entry;
+  return {login,name,focus,inventory:skills??inventory,addSkills,excludeSkills,skillLimit,
+    player,theme,motion,hearts,showStreakDates};
+}
+
+export function readProfile(file=new URL('./profile.json',import.meta.url),login=ownerLogin()) {
+  return settingsFor(JSON.parse(readFileSync(file,'utf8')),login);
 }
 
 // Fetch only the account owner's public identifier. A viewer is never tracked.
-export async function playerNumber({login,player='01'},request=fetch) {
+export async function playerNumber({login,player='sequence'},request=fetch,account) {
   checkLogin(login);
   if(typeof player==='string' && /^[0-9]{1,10}$/.test(player)) return player;
-  if (!['github','compact'].includes(player)) throw new Error('Invalid player number option');
-  const res=await request('https://api.github.com/users/'+login,{
-    redirect:'error', signal:AbortSignal.timeout(20000),
-    headers:{Accept:'application/vnd.github+json','User-Agent':'afterplay-profile'}
-  });
-  if (!res.ok) throw new Error('Could not verify the public player ID');
-  const user=await res.json();
+  if (!['sequence','github','compact'].includes(player)) throw new Error('Invalid player number option');
+  let user=account;
+  if(!user){
+    const res=await request('https://api.github.com/users/'+login,{
+      redirect:'error', signal:AbortSignal.timeout(20000),
+      headers:{Accept:'application/vnd.github+json','User-Agent':'afterplay-profile'}
+    });
+    if (!res.ok) throw new Error('Could not verify the public player ID');
+    user=await res.json();
+  }
   if (user.login?.toLowerCase()!==login.toLowerCase() || !Number.isSafeInteger(user.id) || user.id<1)
     throw new Error('Invalid public player ID');
+  if(player==='sequence')return sequenceNumber(user.id,request);
   return user.id.toString(player==='compact'?36:10).toUpperCase();
 }
 

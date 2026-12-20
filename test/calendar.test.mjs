@@ -81,6 +81,7 @@ test('both layouts constrain every path and transform to the integral pixel grid
     }
     const planet=renderCard({...config,theme:'planet'},stats,layout);
     assert.doesNotMatch(planet,/id="palace"|animation/);
-    assert.throws(()=>renderCard({...config,name:'누락'},stats,layout),/glyph/);
+    assert.match(renderCard({...config,name:'김하늘'},stats,layout),/김하늘 on GitHub/);
+    assert.throws(()=>renderCard({...config,name:'🌚'},stats,layout),/Hangul/);
   }
 });

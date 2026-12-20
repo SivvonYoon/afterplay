@@ -1,6 +1,10 @@
 name: Refresh profile cards
 on:
   workflow_dispatch:
+  fork:
+  push:
+    paths:
+      - 'profile.json'
   schedule:
     - cron: '17 8,20 * * *'
       # Choose an IANA time zone for this profile. GitHub applies local DST rules.
@@ -15,25 +19,36 @@ concurrency:
 
 jobs:
   render:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name != 'fork' || github.event.repository.id == 1504376275)
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           package-manager-cache: false
       - run: node --test
+      - name: Reserve public player numbers on the original repository
+        if: github.event.repository.id == 1504376275
+        env:
+          AFTERPLAY_PUBLIC_TOKEN: ${{ github.token }}
+        run: node players.mjs
       - name: Render the selected statistics
+        if: github.event_name != 'fork'
         id: render
         env:
+          AFTERPLAY_PUBLIC_TOKEN: ${{ github.token }}
           AFTERPLAY_INCLUDE_PRIVATE: ${{ vars.AFTERPLAY_INCLUDE_PRIVATE || 'false' }}
           AFTERPLAY_TOKEN: ${{ vars.AFTERPLAY_INCLUDE_PRIVATE == 'true' && secrets.AFTERPLAY_TOKEN || '' }}
         run: node build.mjs
-      - name: Update the two cards when their contents change
+      - name: Publish changed cards and player reservations
         run: |
-          git add -- cards/desktop.svg cards/mobile.svg
+          git add -- cards/desktop.svg cards/mobile.svg players.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
