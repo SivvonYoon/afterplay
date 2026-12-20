@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {collectStats,percentages} from '../aggregate.mjs';
+import {collectStats,percentages,reportFailure} from '../aggregate.mjs';
 import {readProfile,renderCard,playerNumber} from '../index.mjs';
 import {offlineProfile} from '../test-support/profile.mjs';
 
@@ -33,6 +33,20 @@ function combined({login=owner.login,rows=records,total=rows.length,incomplete=f
   };
 }
 const getAll=(spec={})=>collectStats(owner.login,{includePrivate:true,token,request:combined(spec)});
+
+test('Actions diagnostics expose only fixed failure categories',async()=>{
+  for (const [request,expected] of [
+    [async()=>({ok:false,status:401}),/HTTP 401/],
+    [async()=>{throw new Error(sensitive)},/reach GitHub/],
+    [async()=>json({errors:[{path:['viewer',sensitive,'languages'],type:'FORBIDDEN',message:sensitive}]}),/languages .*access denied/]
+  ]) {
+    await assert.rejects(collectStats(owner.login,{includePrivate:true,token,request}),e=>{
+      const message=reportFailure(e);
+      return expected.test(message)&&!message.includes(sensitive)&&!message.includes(token);
+    });
+  }
+  assert.ok(!reportFailure(new Error(sensitive)).includes(sensitive));
+});
 
 test('combined card includes only the totals and rounded shares, including paginated private languages',async()=>{
   const stats=await getAll();

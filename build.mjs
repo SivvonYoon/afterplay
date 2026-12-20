@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { playerNumber, readProfile, renderCard } from './index.mjs';
-import { collectStats } from './aggregate.mjs';
+import { collectStats, reportFailure } from './aggregate.mjs';
 import { profileEvent } from './calendar.mjs';
 import { refreshSeason } from './screen.mjs';
 
@@ -22,8 +22,8 @@ if (mode==='true' && !token?.trim() && process.env.GITHUB_ACTIONS==='true') {
   try {
     profile.player=await playerNumber(profile);
     stats=await collectStats(profile.login,{includePrivate:mode==='true',token});
-  } catch {
-    console.error('Refresh stopped. Check the login, Actions settings and API availability. Existing cards were kept.');
+  } catch (error) {
+    console.error('Refresh stopped. '+reportFailure(error)+' Existing cards were kept.');
     process.exit(1);
   }
   output=layouts.map(layout=>[layout,renderCard(profile,stats,layout,term)]);

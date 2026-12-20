@@ -1,5 +1,22 @@
 import {checkLogin, publicStats} from './index.mjs';
 
+// A public workflow may only print these fixed messages. In particular, never
+// print the HTTP body, headers, URL, exception text or GraphQL error path.
+const failures=new Map([
+  ['Profile and token owner must match','Check that the profile owns this credential.'],
+  ['Check access to all owned repositories','Check the selection of owned repositories.'],
+  ['Repository list changed','Repository list changed during refresh. Retry.'],
+  ['Language list unavailable or truncated','Incomplete language totals.'],
+  ['Incomplete commit search','Incomplete commit search. Retry.'],
+  ['Invalid statistics','Invalid aggregate count.'],
+  ['Set the AFTERPLAY_TOKEN Actions secret before enabling private totals','Check the repository Actions secret.']
+]);
+class ApiFailure extends Error {}
+export function reportFailure(error) {
+  if(error instanceof ApiFailure)return error.message;
+  return failures.get(error?.message)??'Check profile settings and GitHub availability.';
+}
+
 // No repository paths, commit messages or raw counts per language enter a card.
 const query = `query AfterplayTotals($after: String) {
   viewer {
@@ -45,14 +62,24 @@ export async function collectStats(login, {includePrivate=false, token, request=
   }
   if (!token?.trim()) throw new Error('Set the AFTERPLAY_TOKEN Actions secret before enabling private totals');
   async function read(path, options={}) {
-    const res=await request('https://api.github.com'+path, {
+    const stage=path==='/graphql'?'Profile query':'Commit search';
+    let res;
+    try {res=await request('https://api.github.com'+path, {
       ...options, redirect:'error', signal:AbortSignal.timeout(30000),
       headers:{Accept:'application/vnd.github+json', 'User-Agent':'afterplay-profile',
-        'Content-Type':'application/json', Authorization:'Bearer '+token}
-    });
-    if (!res.ok) throw new Error('Authenticated statistics request failed');
+        'Content-Type':'application/json', Authorization:'Bearer '+token.trim()}
+    });} catch { throw new ApiFailure(stage+' could not reach GitHub.'); }
+    if (!res.ok) {
+      const code=[400,401,403,404,422,429,500,502,503,504].includes(res.status)?res.status:'error';
+      throw new ApiFailure(stage+' returned HTTP '+code+'.');
+    }
     const value=await res.json();
-    if (value.errors?.length) throw new Error('GitHub returned incomplete statistics');
+    if (value.errors?.length) {
+      const fields=['languages','followers','repositories'];
+      const field=fields.find(f=>value.errors.some(e=>Array.isArray(e.path)&&e.path.includes(f)))??'profile';
+      const reason=value.errors.some(e=>e.type==='FORBIDDEN')?'access denied':'incomplete response';
+      throw new ApiFailure(stage+' / '+field+' / '+reason+'.');
+    }
     return value;
   }
 
