@@ -53,7 +53,7 @@ export function crane(dot,phase) {
 }
 
 export const winterCSS='@keyframes apWing{0%{visibility:visible}3.125%,100%{visibility:hidden}}'+
-  '.apWing{animation:apWing 2s steps(1,end) infinite}.apCloud{animation:apWing 4s steps(1,end) infinite}'+
+  '.apWing{animation:apWing 2s steps(1,end) infinite}.apCloud{animation:apWing 4s steps(1,end) infinite}[data-symbol=crane] .apCloud{animation-duration:16s}'+
   // Binary fractions of the cycle keep the two eyelid layers in sync after a full day.
   '@keyframes apLid{0%,57.03125%,60.9375%,100%{visibility:hidden}55.46875%,59.375%{visibility:visible}}'+
   '@keyframes apShut{0%,59.375%,100%{visibility:hidden}57.03125%{visibility:visible}}'+
@@ -65,7 +65,7 @@ export function winterLayers(icon,motion,encode) {
   const duration=bird?2000:4000, name=bird?'apWing':'apCloud';
   let svg='';
   if(bird)for(let i=0;i<(motion?32:1);i++){
-    const attrs=motion?' class="apCloud" style="animation-delay:-'+((32-i)%32*125)+'ms"':'';
+    const attrs=motion?' class="apCloud" style="animation-delay:-'+((32-i)%32*500)+'ms"':'';
     svg+='<g'+(i?' visibility="hidden"':'')+attrs+'>'+encode(sky,i)+'</g>';
   }
   for(let i=0;i<(motion?32:1);i++){

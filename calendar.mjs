@@ -1,7 +1,6 @@
 import {readFileSync} from 'node:fs';
-import {occasionOn} from './occasions.mjs';
+import {occasionOn,solarTable as calendar} from './occasions.mjs';
 
-const calendar=JSON.parse(readFileSync(new URL('./art/solar-terms.json',import.meta.url),'utf8'));
 const settings=readFileSync(new URL('./.github/workflows/refresh.yml',import.meta.url),'utf8');
 export const timeZone=settings.match(/^\s*timezone:\s*['"]?([A-Za-z0-9._+\/-]+)/m)?.[1];
 if (!timeZone) throw new Error('Specify an IANA time zone in the refresh workflow');

@@ -1,9 +1,26 @@
-# Artwork and type
+# 그림과 글꼴 · Artwork and type
+
+| 대상 · Scope | 한국어 | English |
+| --- | --- | --- |
+| 프로그램 · Software | SivvonYoon의 소스 코드와 사용 문서는 [MIT](LICENSE)로 배포한다. 재배포할 때 저작권과 허가 고지를 유지한다. | Original code and documentation are available under [MIT](LICENSE). Keep the copyright and permission notice. |
+| 직접 그린 도트 · Original pixel art | © 2026 SivvonYoon. 직접 그린 그림과 애니메이션 프레임은 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko)이다. 제작자, 출처, 라이선스와 수정 여부를 밝히면 상업적으로도 쓰거나 바꿀 수 있다. | © 2026 SivvonYoon. The original artwork and animation frames are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may adapt and reuse them commercially. Credit the creator, link the source and license, and indicate changes. |
+| 외부 자료 · Third-party material | 아래 자료의 원래 조건을 각각 지킨다. 해태 각색은 CC BY-SA 4.0, 박물관 자료는 표시된 출처별 조건, 글꼴과 로고는 개별 고지를 따른다. 프로필 정보와 상표에 대한 권리는 별도다. | The terms below still apply to each component, including the CC BY-SA 4.0 Haetae adaptation, museum works, fonts and icons. This grant does not cover personal data or trademark rights. |
+
+**표기 예시 · Credit example**
+
+> [afterplay](https://github.com/SivvonYoon/afterplay) pixel art © 2026 SivvonYoon · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Additional credits](https://github.com/SivvonYoon/afterplay/blob/main/ARTWORK.md)
+
+색을 바꿨다면 예시에 “색상 변경”을 덧붙인다. 여러 작품을 합친 카드에는 해당 작품의 출처도 남긴다.
+
+If you changed colors, add “Colors modified” to the example. Retain the applicable credits when sharing a composite card.
+
+## 소스별 조건 · Source notices
 
 The renderer uses local, grid-aligned versions of the following assets. The SVG exports contain geometry and text descriptions. Rendering a card makes no requests to icon or font services.
 
 | Source | Contents | Terms |
 | --- | --- | --- |
+| [GitHub Readme Stats](https://github.com/anuraghazra/github-readme-stats/blob/master/src/calculateRank.js) | Adapted rank thresholds and medians | [MIT](licenses/github-readme-stats.txt) |
 | [Skill Icons](https://github.com/tandpfun/skill-icons/tree/7f7e691e71aec64e8354bf697835e009d1ad80f8/icons) | Skill Icons marks including the language, IDE, design and cloud tools in the [catalog](SKILLS.md) | [MIT](licenses/Skill-Icons.txt) |
 | [Devicon](https://github.com/devicons/devicon/tree/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons) | Additional marks including NumPy, Jupyter, Slack, pandas, Playwright, Xcode and Matplotlib | [MIT](licenses/Devicon.txt) |
 | [Simple Icons](https://simpleicons.org/) | NVIDIA mark for Jetson Orin | [CC0](licenses/Simple-Icons.txt) |
@@ -44,6 +61,8 @@ The seasonal details are visual interpretations. The time table covers local dat
 
 For 2026–2028, all 72 local dates were checked against the Korea Astronomy and Space Science Institute's [2026](https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2026), [2027](https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2027) and [2028](https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2028) calendars. These three rows use the published minute values. Other years are astronomical estimates.
 
-Holiday scenes use the Korean Dangi calendar in Node’s ICU data. The calendar selection follows the profile’s local civil date. The supplemental dates for 2025–2028 are based on the Korea Astronomy and Space Science Institute’s [calendar data](https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2025), with policy references for [Labor Day](https://www.korea.kr/news/policyNewsView.do?newsId=148962129) and [Constitution Day](https://www.korea.kr/news/policyNewsView.do?newsId=148959009). The gallery includes cultural observances as well as public holidays.
+The profile uses the selected civil date and Node’s Korean Dangi calendar. [Hansik](https://encykorea.aks.ac.kr/Article/E0061793) is computed from the previous winter solstice. The [public holiday list](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033029173) distinguishes recurring public holidays from cultural observances. The 2025–2028 supplement uses the Korea Astronomy and Space Science Institute’s [calendar data](https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2025) and published updates for [Labor Day](https://www.korea.kr/news/policyNewsView.do?newsId=148962129) and [Constitution Day](https://www.korea.kr/news/policyNewsView.do?newsId=148959009).
+
+The [Chilseok scene](art/stories.mjs) draws on the [legend of crows and magpies](https://encykorea.aks.ac.kr/Article/E0011213) forming a bridge across the Milky Way. The clothes, birds and meeting are original pixel drawings.
 
 The March 1 and August 15 flags share a 48 × 32 pixel design. The taegeuk uses two opposing arcs on the diagonal. The four trigrams are Geon (upper left), Gam (upper right), Ri (lower left) and Gon (lower right). See the [Korean Ministry of the Interior and Safety’s flag guide](https://www.mois.go.kr/chd/sub/a05/birth/screen.do). Animated particles stay outside the cloth.

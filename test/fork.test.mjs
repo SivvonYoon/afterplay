@@ -76,7 +76,7 @@ test('automatic fork discovery and public statistics share metadata and render b
   assert.ok(profile.inventory.includes('python')&&profile.inventory.includes('ros')&&profile.inventory.includes('opencv'));
   assert.ok(profile.focus.includes('Robotics')&&profile.focus.includes('Computer Vision'));
   const stats=await collectStats(login,{request,token:'ignored-private-value'});
-  Object.assign(stats,await collectActivity(login,stats,{request,now:new Date('2026-12-20T10:30:00Z')}));
+  Object.assign(stats,await collectActivity(login,stats,{request,zone:'UTC',now:new Date('2026-12-20T10:30:00Z')}));
   assert.equal(urls.filter(s=>s==='/users/'+login).length,1);
   assert.equal(urls.filter(s=>s==='/users/'+login+'/repos').length,1);
   for(const layout of ['desktop','mobile']){

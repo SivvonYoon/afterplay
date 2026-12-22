@@ -1,7 +1,7 @@
 import {mkdir, writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {canvas,renderCard} from './screen.mjs';
-import {occasions} from './occasions.mjs';
+import {occasions,categories} from './occasions.mjs';
 import {skyAccent} from './palace.mjs';
 
 // The calendar starts with January. The gallery starts with the arrival of spring.
@@ -45,23 +45,31 @@ export function renderSeason(index,layout) {
   return svg('Afterplay · '+id,pair?'소한과 대한 · A flying crane and a blinking tiger with a tiny gat and a cloud of pipe smoke':entries.map(([ko,en])=>ko+' / '+en).join(', '));
 }
 
-export function renderFestivals(layout) {
-  const cols=layout==='mobile'?3:6;
-  const w=layout==='mobile'?216:432;
-  const entries=Object.entries(occasions).slice(0,18);
-  const {box,text,scene,svg}=canvas(w,entries.length/cols*78+12);
-  box(0,0,w,entries.length/cols*78+12,'#101321',4);
+export function renderFestivals(layout,group='holidays') {
+  if(!['desktop','mobile'].includes(layout))throw new RangeError('Unknown layout');
+  const small=layout==='mobile',w=small?216:432;
+  const entries=Object.entries(occasions).filter(([id])=>categories[id]===group);
+  if(!entries.length)throw new RangeError('Unknown occasion panel');
+  // Leave space for the full Korean and English names in both layouts.
+  const rows=group==='holidays'?(small?[3,2,2,3,3]:[5,4,4]):small?[3,3]:[6];
+  if(rows.reduce((n,v)=>n+v,0)!==entries.length)throw Error('Update the occasion layout');
+  const h=rows.length*78+12;
+  const {box,text,scene,svg}=canvas(w,h);
+  box(0,0,w,h,'#101321',4);
   for(const [i,[id,[ko,en,term]]] of entries.entries()) {
-    const x=(w-cols*70)/2+1+(i%cols)*70,y=7+Math.floor(i/cols)*78;
+    let row=0,col=i;
+    while(col>=rows[row])col-=rows[row++];
+    const count=rows[row],pitch=2*Math.floor((w-4)/count/2);
+    const center=w/2+(col-(count-1)/2)*pitch,y=7+row*78;
     const {sky,color}=seasons[Math.floor(((term+22)%24)/6)];
-    box(x,y,68,76,'#191e32',3);
-    for(const [row,fill] of sky.entries())box(x+1,y+1+row*11,66,11,fill,row?0:2);
-    scene(id,x+10,y,i===0);
-    box(x+28,y+45,12,1,color);
-    text(ko,x+34,y+50,'#fff6e7',1,4,'center');
-    text(en,x+34,y+65,color,1,0,'center');
+    box(center-pitch/2+1,y,pitch-2,76,'#191e32',3);
+    for(const [j,fill] of sky.entries())box(center-pitch/2+2,y+1+j*11,pitch-4,11,fill,j?0:2);
+    scene(id,center-24,y,i===0);
+    box(center-6,y+45,12,1,color);
+    text(ko,center,y+50,'#fff6e7',1,4,'center');
+    text(en,center,y+65,color,1,0,'center');
   }
-  return svg('Afterplay · Holidays',entries.map(([,a])=>a.slice(0,2).join(' / ')).join(', '));
+  return svg('Afterplay · '+group,entries.map(([,a])=>a.slice(0,2).join(' / ')).join(', '));
 }
 
 export function summerPreview(layout) {
@@ -76,7 +84,7 @@ export async function writeGallery() {
   await mkdir(dir,{recursive:true});
   await writeFile(new URL('winter-pair.svg',dir),renderSeason(3,'pair'));
   for(const layout of ['desktop','mobile']) {
-    await writeFile(new URL('holidays-'+layout+'.svg',dir),renderFestivals(layout));
+    for(const group of ['holidays','customs'])await writeFile(new URL(group+'-'+layout+'.svg',dir),renderFestivals(layout,group));
     await writeFile(new URL('fireflies-'+layout+'.svg',dir),summerPreview(layout));
   }
   for(const [i,{id}] of seasons.entries()) for(const layout of ['desktop','mobile'])

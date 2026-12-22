@@ -1,3 +1,5 @@
+import {motionCSS} from './art/pixels.mjs';
+import {living} from './art/living.mjs';
 import {winterCSS,winterLayers} from './winter.mjs';
 import {readFileSync} from 'node:fs';
 import {runs} from './grid.mjs';
@@ -139,7 +141,7 @@ function weather(season,phase,frame,icon) {
     particle(season,phase,f,i,(a,b,color)=>{
       if(icon==='tiger' && x+a<48 && y+b>=6 && y+b<34)return;
       if(icon==='crane' && x+a<23 && y+b>=12 && y+b<22)return;
-      if((icon==='independence'||icon==='liberation') && x+a>=4 && x+a<52 && y+b>=6 && y+b<38)return;
+      if((icon==='independence'||icon==='liberation') && x+a>=4 && x+a<52 && y+b>=3 && y+b<42)return;
       if(y+b>0 && y+b<45 && x+a>=0 && x+a<56) pixels[y+b][x+a]=color;
     });
   }
@@ -195,9 +197,12 @@ function decode(id) {
   const {top,rows,palette}=glyphs[id];
   const decoded=Array.from({length:48},()=>Array(48).fill(''));
   for(const [y,line] of rows.entries()) decoded[top+y]=[...line].map(c=>c==='.'?'':'#'+palette[keys.indexOf(c)]);
-  return rowsToPaths(decoded);
+  return decoded;
 }
-const sprites=new Map(Object.keys(glyphs).map(id=>[id,decode(id)]));
+export const originals=new Map(Object.keys(glyphs).map(id=>[id,decode(id)]));
+originals.colors=Object.fromEntries(Object.entries(glyphs).map(([id,{palette}])=>[id,
+  Object.fromEntries(palette.map((hex,i)=>[keys[i],'#'+hex]))]));
+const sprites=new Map([...originals].map(([id,r])=>[id,rowsToPaths(r)]));
 export function subject(term) {
   if(Number.isInteger(term) && term>=0 && term<24)return symbols[term];
   if(typeof term==='string' && Object.hasOwn(occasions,term))return term;
@@ -223,19 +228,12 @@ export function fireflies(frame,anchors=[]) {
 function detail(id,i) {
   const pixels=Array.from({length:48},()=>Array(48).fill(''));
   const dot=(x,y,c)=>{if(x>=0&&x<48&&y>=1&&y<46)pixels[y][x]=c};
-  if(id==='harvest'||id==='harvestFounding') {
-    const dy=[0,0,-1,-2,-3,-2,0,0][i%8];
-    for(let j=0;j<8;j++){
-      dot(14+j,20+j+dy,'#986050');
-      dot(15+j,20+j+dy,'#cc8c5c');
-    }
-  }
   if(id==='magpie' && i===10)dot(30,22,'#303853');
   const accents={
     pouch:[24,27],nacre:[19,30],norigae:[24,19],shoes:[21,18],smile:[31,25],
     lantern:[24,25],dancheong:[24,22],lotus:[19,15],peony:[27,24],
     celadon:[16,10],moonjar:[17,22],teacup:[18,7],drum:[12,20],
-    winterTree:[14,10],fan:[24,36],dano:[24,36],bridge:[10,12]
+    winterTree:[14,10]
   };
   if(accents[id] && i>=3 && i<10){
     const [x,y]=accents[id];
@@ -251,7 +249,7 @@ export function palace(term,motion,x,y,scale,{layout, gallery=false, first=true,
   const season=Math.floor(((date+22)%24)/6),phase=(date+22)%6;
   const id=gallery?'term-'+term:'palace';
   const layer=(left,paths)=>'<g transform="translate('+left+' '+y+') scale('+scale+')">'+paths+'</g>';
-  const art=icon==='gate'?paintGate(season,phase):icon==='crane'?'':sprites.get(icon);
+  const art=icon==='gate'?paintGate(season,phase):icon==='crane'?'':living(icon,motion,originals)??sprites.get(icon);
   const winter=icon==='tiger'||icon==='crane';
   function encode(draw,index){
     const cells=Array.from({length:48},()=>Array(56).fill(''));
@@ -265,7 +263,7 @@ export function palace(term,motion,x,y,scale,{layout, gallery=false, first=true,
   const credit=credits[icon]?'<desc>'+credits[icon]+'</desc>':'';
   let svg='<g id="'+id+'" data-symbol="'+icon+'">'+credit+layer(x,art);
   if(icon==='memorial')return svg+'</g>';
-  if(motion && first) svg+='<style>@media (prefers-reduced-motion:no-preference){@keyframes apStep{0%{visibility:visible}6.25%,100%{visibility:hidden}}.apFrame{animation:apStep 4s steps(1,end) infinite}'+(winter || gallery && term===20?winterCSS:'')+'}</style>';
+  if(motion && first) svg+='<style>@media (prefers-reduced-motion:no-preference){@keyframes apStep{0%{visibility:visible}6.25%,100%{visibility:hidden}}.apFrame{animation:apStep 4s steps(1,end) infinite}'+(gallery||!winter&&living(icon,motion,originals)?motionCSS:'')+(winter || gallery && term===20?winterCSS:'')+'}</style>';
   if(winter)svg+=layer(x-8*scale,winterLayers(icon,motion,encode));
   for(let i=0;i<(motion?16:1);i++) {
     // Each frame contains integer geometry. Visibility changes in a single

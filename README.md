@@ -1,23 +1,28 @@
 # afterplay
 
-[한국어로 시작](#한국어)  ·  [Quick start](#english)  ·  [310 skill icons](SKILLS.md)
+**GitHub 프로필을 한국의 사계절이 흐르는 도트 게임 화면으로.**
 
-**포크한 뒤 Actions를 한 번 실행하면 내 이름과 기술, GitHub 기록으로 채운 도트 카드가 완성됩니다.**
+**A pixel game profile that follows Korea’s four seasons.**
 
-Fork, enable Actions and run once. Get your own pixel profile with a seasonal Korean scene, a skill inventory and your GitHub stats.
+[시작하기 · Quick start](#시작하기--quick-start)　[포크 · Fork](https://github.com/SivvonYoon/afterplay/fork)　[기술 310종 · Skills](SKILLS.md)　[이야기 · Discussions](https://github.com/SivvonYoon/afterplay/discussions)
 
 <picture>
   <source media="(max-width: 620px)" srcset="./cards/mobile.svg">
-  <img alt="afterplay · Korean seasonal pixel art, skill inventory, GitHub totals, rank, commit streaks and language shares" src="./cards/desktop.svg" width="100%">
+  <img alt="afterplay · 내 이름, 기술과 GitHub 통계가 담긴 도트 카드 · A seasonal pixel profile with a skill inventory, stats, rank, streaks and languages" src="./cards/desktop.svg" width="100%">
 </picture>
 
-[24절기 · Solar terms](#24절기--solar-terms) · [명절과 기념일 · Holidays](#명절과-기념일--holidays) · [한국어](#한국어) · [English](#english) · [기술 310종 · Skills](SKILLS.md) · [Artwork credits](ARTWORK.md)
+| 한국어 | English |
+| --- | --- |
+| 포크하고 Actions를 한 번 실행하면 내 이름과 기술, 활동 기록이 들어간다. 프로필에 한 번 연결하면 이후에는 하루 두 번 그림이 갱신된다. | Fork and run Actions once to build a card with your name, skills and activity. Embed it once and the scene refreshes twice a day. |
+| 공개 정보만으로 시작할 수 있다. 통계를 빼고 그림과 기술만 보여 줘도 된다. | Start with public data. You can also hide the stats and keep just the art and skills. |
+
+[24절기 · Solar terms](#24절기--solar-terms) · [명절과 기념일 · Occasions](#명절과-기념일--occasions) · [꾸미기 · Settings](#꾸미기--settings) · [통계 · Stats](#통계--stats) · [미리보기 · Preview](#미리보기--preview) · [라이선스 · Licenses](#라이선스--licenses)
 
 ## 24절기 · Solar terms
 
-[24절기](https://encykorea.aks.ac.kr/Article/E0049791)는 태양이 하늘에서 한 해 동안 지나는 길을 15도씩 나눠 계절의 변화를 짚는 방법이다. 한 계절에 여섯 절기가 있고, 시작일은 해마다 조금씩 다르다. 절기마다 한국의 공예와 민화에서 그림을 하나씩 골랐다. 우수에는 빗속에서 경주 얼굴무늬 수막새가 미소 짓고, 대한에는 작은 갓을 쓴 호랑이가 곰방대를 문다.
-
-Korea’s traditional calendar marks 24 points along the Sun’s apparent yearly path, six per season. Each scene pairs a term with a Korean craft or folk motif. Look for the smiling Silla roof tile in the first rain and a tiger in a tiny black gat at the end of winter. The dates vary by year.
+| 한국어 | English |
+| --- | --- |
+| [24절기](https://encykorea.aks.ac.kr/Article/E0049791)는 태양의 한 해 길을 15도씩 나누어 계절의 변화를 짚는다. 한 계절에 여섯 절기가 있다. 우수에는 신라 수막새가 빗속에서 웃고, 대한에는 갓을 쓴 호랑이가 곰방대를 문다. | The 24 solar terms mark the Sun’s apparent path in 15° intervals, six per season. Look for the smiling Silla roof tile in the first rain and a tiger wearing a tiny gat at the end of winter. |
 
 ### 봄 · Spring
 
@@ -26,7 +31,7 @@ Korea’s traditional calendar marks 24 points along the Sun’s apparent yearly
   <img width="100%" alt="봄 · 꽃잎과 봄비 — Spring · petals and spring rain. 입춘, 우수, 경칩, 춘분, 청명, 곡우" src="./cards/seasons/spring-desktop.svg">
 </picture>
 
-| 절기 | 계절의 변화 | In season |
+| 절기 · Term | 한국어 | English |
 | --- | --- | --- |
 | **입춘** | **꽃신** · 달력에 봄이 든다. 대문에 새봄을 맞는 글귀를 붙이기도 한다. | **Embroidered shoes** · Spring begins. Some households hang a wish for the new season on the gate. |
 | **우수** | **신라의 미소** · 얼음이 풀리고 눈 자리에 비가 내리기 시작할 무렵이다. | **Smiling Silla roof tile** · Ice thaws and rain starts to take the place of snow. |
@@ -42,7 +47,7 @@ Korea’s traditional calendar marks 24 points along the Sun’s apparent yearly
   <img width="100%" alt="여름 · 반딧불과 여름 바람 — Summer · fireflies and summer breezes. 입하, 소만, 망종, 하지, 소서, 대서" src="./cards/seasons/summer-desktop.svg">
 </picture>
 
-| 절기 | 계절의 변화 | In season |
+| 절기 · Term | 한국어 | English |
 | --- | --- | --- |
 | **입하** | **단청** · 여름이 시작되고 나무 그늘이 짙어진다. | **Painted eaves** · Summer begins and the tree canopy thickens. |
 | **소만** | **삼작노리개** · 보리 이삭에 알이 차기 시작하고 들판이 푸르러진다. | **Three-part norigae** · Barley kernels begin to fill as the fields turn green. |
@@ -56,9 +61,9 @@ Korea’s traditional calendar marks 24 points along the Sun’s apparent yearly
   <img width="100%" alt="여름밤 이름 사이를 나는 반딧불이 · Fireflies passing behind the player name on a summer night" src="./cards/seasons/fireflies-desktop.svg">
 </picture>
 
-여름밤에는 반딧불이가 이름의 획 뒤로 숨었다가 글자 사이로 나온다.
-
-On summer nights, fireflies slip behind the lettering and reappear in the gaps.
+| 한국어 | English |
+| --- | --- |
+| 여름밤에는 반딧불이가 이름의 획 뒤로 숨었다가 글자 사이로 나온다. | On summer nights, fireflies slip behind the lettering and reappear in the gaps. |
 
 ### 가을 · Autumn
 
@@ -67,7 +72,7 @@ On summer nights, fireflies slip behind the lettering and reappear in the gaps.
   <img width="100%" alt="가을 · 바람에 날리는 잎과 이슬 — Autumn · drifting leaves and dew. 입추, 처서, 백로, 추분, 한로, 상강" src="./cards/seasons/autumn-desktop.svg">
 </picture>
 
-| 절기 | 계절의 변화 | In season |
+| 절기 · Term | 한국어 | English |
 | --- | --- | --- |
 | **입추** | **무궁화** · 더위가 남아 있어도 절기상으로는 가을이 시작된다. | **Rose of Sharon** · Autumn begins on the calendar while summer heat lingers. |
 | **처서** | **청사초롱** · 더위가 물러나고 아침저녁 바람이 선선해진다. | **Silk lantern** · Heat eases and cooler breezes return at dawn and dusk. |
@@ -85,7 +90,7 @@ On summer nights, fireflies slip behind the lettering and reappear in the gaps.
   <img width="100%" alt="겨울 · 첫눈과 서리, 길어지는 밤 — Winter · snow, frost and long nights. 입동, 소설, 대설, 동지, 소한, 대한" src="./cards/seasons/winter-desktop.svg">
 </picture>
 
-| 절기 | 계절의 변화 | In season |
+| 절기 · Term | 한국어 | English |
 | --- | --- | --- |
 | **입동** | **옹기** · 겨울의 시작이다. 이 무렵 김장을 담그며 겨울나기를 준비한다. | **Onggi jars** · Winter begins. Families prepare for the cold with kimjang, the tradition of making and sharing kimchi. |
 | **소설** | **감나무와 까치** · 가벼운 첫눈이 내릴 만한 추위가 찾아온다. | **Magpie and persimmons** · The air turns cold enough for light snow. |
@@ -94,44 +99,110 @@ On summer nights, fireflies slip behind the lettering and reappear in the gaps.
 | **소한** | **날아가는 학** · 이름은 작은 추위지만, 한국에서는 대한보다 매서운 해도 있다. | **Flying crane** · The lesser cold can bring a sharper chill to Korea than the greater cold that follows. |
 | **대한** | **갓 쓴 호랑이** · 큰 추위라는 뜻이다. 이 절기가 지나면 다시 입춘이 온다. | **Tiger in a gat** · The great cold closes the cycle before spring begins again. |
 
-절기의 뜻과 계절 풍경은 [기상청의 24절기 자료](https://data.kma.go.kr/climate/solarTerms/solarTerms.do?pgmNo=104)와 [국립민속박물관의 세시풍속 자료](https://folkency.nfm.go.kr/topic/detail/6611)를 참고했다. 날짜 계산과 그림 출처는 [제작 기록](ARTWORK.md#seasonal-calendar)에서 확인할 수 있다.
+[기상청 · Korea Meteorological Administration](https://data.kma.go.kr/climate/solarTerms/solarTerms.do?pgmNo=104) · [국립민속박물관 · National Folk Museum of Korea](https://folkency.nfm.go.kr/topic/detail/6611) · [날짜 계산과 그림 출처 · Calendar and credits](ARTWORK.md#seasonal-calendar)
 
-For the calendar data, icon credits and font licenses, see [Artwork and type](ARTWORK.md). Run `node gallery.mjs` to rebuild the gallery offline.
+## 명절과 기념일 · Occasions
 
-## 명절과 기념일 · Holidays
+### 매년 돌아오는 공휴일 · Annual public holidays
 
 <picture>
   <source media="(max-width: 620px)" srcset="./cards/seasons/holidays-mobile.svg">
-  <img width="100%" alt="명절과 기념일 18장 · A silk pouch for Seollal, rabbits making rice cakes for Chuseok and 16 more occasions" src="./cards/seasons/holidays-desktop.svg">
+  <img width="100%" alt="공휴일 13종 · 13 recurring holidays, with a changing sea, fluttering Taegeukgi, glowing lantern, moon rabbits and turning books" src="./cards/seasons/holidays-desktop.svg">
 </picture>
 
-설 연휴에는 복주머니가, 추석 연휴에는 보름달 아래 떡방아를 찧는 토끼가 찾아온다. 어버이날과 스승의 날은 카네이션을 함께 쓰고 현충일의 흰 국화는 고요히 멈춰 있다. 2025년 어린이날과 부처님오신날처럼 두 날이 겹치면 연과 연등이 한 장에 뜬다.
+| 날짜 · Date | 한국어 | English |
+| --- | --- | --- |
+| 1.1 | **새해** · 산 사이로 떠오른 해가 물결 위에 길게 비친다. | **New Year’s Day** · A trail of sunlight ripples on the sea. |
+| 음력 1.1 · Lunar | **설날** · 복을 기원하는 주머니가 설 전날부터 사흘 동안 나타난다. | **Seollal** · A silk pouch carries wishes for good fortune over the three-day holiday. |
+| 3.1 | **삼일절** · 독립 만세를 외친 날을 기려 태극기가 펄럭인다. | **March First** · The Taegeukgi waves for the March First Independence Movement. |
+| 5.1 | **노동절** · 안전모와 작업 장갑, 렌치로 일하는 사람들의 노고를 기린다. | **Labor Day** · A hard hat and a gloved hand holding a wrench honor workers. |
+| 5.5 | **어린이날** · 흘러가는 구름 사이로 방패연이 보인다. | **Children’s Day** · A traditional shield kite flies among drifting clouds. |
+| 음력 4.8 · Lunar | **부처님오신날** · 연꽃잎 사이로 불빛이 새고 연등 아래 소원지가 흔들린다. | **Buddha’s Birthday** · A lotus lantern glows above a swaying paper wish. |
+| 6.6 | **현충일** · 추모의 뜻으로 흰 국화와 주변의 움직임을 멈춘다. | **Memorial Day** · The white chrysanthemums and the sky remain still in remembrance. |
+| 7.17 | **제헌절** · 헌법의 제정을 기념해 책이 펼쳐지고 인장이 보인다. | **Constitution Day** · A page turns to reveal a seal. |
+| 8.15 | **광복절** · 무궁화 위로 태극기가 바람을 받는다. | **Liberation Day** · The flag catches the wind above the hibiscus flowers. |
+| 음력 8.15 · Lunar | **추석** · 보름달 아래 두 토끼가 번갈아 떡방아를 찧는다. 추석 전날부터 사흘간 이어진다. | **Chuseok** · Two rabbits take turns pounding rice cakes for three nights around the full moon. |
+| 10.3 | **개천절** · 소나무 너머로 해와 바다가 빛난다. | **National Foundation Day** · Light dances on the water beyond the pines. |
+| 10.9 | **한글날** · 책장이 넘어가면 ‘가’와 ‘나’가 나타난다. | **Hangeul Day** · The pages settle on the syllables 가 and 나. |
+| 12.25 | **성탄절** · 한옥 처마 아래 나무에 불이 켜진다. | **Christmas** · A decorated tree lights up a hanok. |
 
-The Seollal pouch and the Chuseok rabbits stay for the three days around each holiday. Carnations mark Parents’ Day and Teachers’ Day. White chrysanthemums stand still on Memorial Day. In 2025, a kite and a lotus lantern shared May 5.
+### 세시풍속과 기념일 · Traditions and special days
 
-[날짜 규칙](occasions.mjs)은 설정한 시간대의 날짜를 기준으로 양력과 한국 음력의 주요 기념일을 찾고, 윤달에는 같은 명절을 반복하지 않는다. 행사가 끝나면 그날의 절기로 돌아간다. [별도 날짜표](art/observed.json)에는 2025–2028년 한식과 대체공휴일, 일부 선거일·임시공휴일을 넣었다. 새로 공고되는 날짜와 2029년 이후의 예외는 추가해야 한다.
+<picture>
+  <source media="(max-width: 620px)" srcset="./cards/seasons/customs-mobile.svg">
+  <img width="100%" alt="세시풍속과 기념일 6종 · Six traditions and special days, including a folding fan and two lovers meeting on a bridge of birds" src="./cards/seasons/customs-desktop.svg">
+</picture>
 
-The [calendar](occasions.mjs) follows the selected time zone and the Korean lunar calendar, skipping leap-month repeats. The current solar term returns after each occasion. The [2025–2028 supplement](art/observed.json) covers Hansik, substitute holidays and selected election or temporary holidays. Add new announcements and later exceptions to that file.
+| 날짜 · Date | 한국어 | English |
+| --- | --- | --- |
+| 음력 1.15 · Lunar | **정월대보름** · 그해 첫 보름달 앞에 달집을 세운다. | **Daeboreum** · A brushwood stack stands beneath the year’s first full moon. |
+| 동지 + 105일 · Solstice + 105 days | **[한식](https://encykorea.aks.ac.kr/Article/E0061793)** · 성묘를 가는 봄날, 꽃 핀 가지 위로 구름이 지난다. | **Hansik** · Clouds drift past spring blossoms on a traditional day for tending family graves. |
+| 5.8 | **어버이날** · 부모님께 카네이션 꽃다발을 드린다. | **Parents’ Day** · A bouquet of carnations for parents. |
+| 5.15 | **스승의 날** · 선생님을 위한 꽃다발 아래 책과 연필을 놓았다. | **Teachers’ Day** · A book and pencil sit beside the teacher’s carnations. |
+| 음력 5.5 · Lunar | **단오** · 더위를 식혀 줄 부채를 선물하던 풍습을 담았다. | **Dano** · A folding fan opens and flutters, recalling the custom of giving fans for summer. |
+| 음력 7.7 · Lunar | **[칠석](https://encykorea.aks.ac.kr/Article/E0011213)** · 까치와 까마귀가 놓은 오작교를 건너 견우와 직녀가 만난다. | **Chilseok** · Gyeonu and Jiknyeo walk across a bridge of magpies and crows to meet among the stars. |
 
-## 한국어
+| 달력 · Calendar | 한국어 | English |
+| --- | --- | --- |
+| [기준 · Scope](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033029173) | 2026년 기준 매년 돌아오는 공휴일을 모았다. 세시풍속·기념일 여섯 종류는 따로 표시한다. | The first group covers recurring Korean public holidays as of 2026. The six cultural observances are separate. |
+| [날짜 · Dates](occasions.mjs) | 프로필 시간대의 날짜로 한국 음력을 확인한다. 윤달에는 행사를 반복하지 않는다. 한식은 전년도 동지에서 계산한다. 행사가 끝나면 절기 그림으로 돌아간다. | The profile’s local date selects the Korean lunar day. Leap months skip repeats. Hansik follows the previous winter solstice. The current solar term returns after each event. |
+| 겹치는 날 · Overlaps | 어린이날과 부처님오신날은 연과 연등을, 추석과 개천절은 달토끼와 소나무를 한 화면에 담는다. | A kite shares the scene with a lotus lantern on one overlap. On the other, moon rabbits appear among pines. |
+| [예외 · Exceptions](art/observed.json) | 2025~2028년의 일부 대체·임시공휴일만 별도 기록했다. 이 표가 끝나도 매년 돌아오는 행사는 계속 바뀐다. | Selected substitute and temporary dates are listed for 2025–2028. Recurring events keep working after the supplement ends. |
 
-### 포크해서 시작하기
+## 시작하기 · Quick start
 
-1. 개인 계정으로 이 저장소를 **Fork**한다. 파일을 고칠 필요는 없다. 첫 실행 전에는 포크 시점에 복사된 예시 카드가 보인다.
-2. 포크의 **Actions**에서 워크플로를 활성화하고 **Refresh profile cards → Run workflow**를 기본 브랜치에서 실행한다. [GitHub는 포크에서 자동 실행을 기본으로 꺼 둔다](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories).
-3. 성공한 실행의 **Summary**에서 PC·모바일용 `<picture>` 코드를 복사해 본인 프로필 저장소의 `README.md`에 한 번 붙인다. 저장소 이름과 브랜치가 코드에 자동으로 들어간다. 이후에는 같은 주소의 그림만 갱신된다.
+| 순서 · Step | 한국어 | English |
+| --- | --- | --- |
+| 1 · [Fork](https://github.com/SivvonYoon/afterplay/fork) | 개인 계정으로 포크한다. 처음에는 복사된 예시 카드가 보인다. | Fork to your personal account. You’ll see the original example until your first run. |
+| 2 · [Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories) | 내 포크에서 Actions와 예약 실행을 켠다. **Refresh profile cards → Run workflow**를 기본 브랜치에서 실행한다. | Enable Actions and scheduled runs in your fork. Run **Refresh profile cards → Run workflow** on its default branch. |
+| 3 · Summary | 성공한 실행의 **Summary**에서 그림과 출처가 든 HTML 블록 전체를 복사해 내 프로필 저장소의 `README.md`에 붙인다. | Copy the whole HTML block, including the credits, from the successful run’s **Summary** into your profile repository’s `README.md`. |
+| 4 · Profile | PC와 모바일에서 확인한다. 다음부터는 같은 주소의 그림만 바뀐다. | Check both sizes. The links stay the same when the cards refresh. |
 
-실행한 사람과 관계없이 **포크를 소유한 개인 계정**으로 만든다. 공개 프로필 이름이 없으면 계정명을 사용한다. 저장소 수, 커밋 수, 언어 비율, 랭크와 연속 기록도 해당 계정으로 계산한다. 공개 통계에는 개인 토큰이 필요 없다. 조직 소유 저장소는 개인 프로필로 사용하지 않는다.
+<details>
+<summary>직접 연결하기 · Manual embed</summary>
 
-### 내 이름과 관심사, 기술 설정하기
+| 한국어 | English |
+| --- | --- |
+| 아래의 계정명, 저장소명과 기본 브랜치를 내 포크에 맞춘다. | Replace the login, repository and default branch with those of your fork. |
 
-[기술 310종의 그림과 ID 전체 보기](SKILLS.md) · [설정 파일](profile.json)
+```html
+<picture>
+  <source media="(max-width: 620px)" srcset="https://raw.githubusercontent.com/YOUR-LOGIN/YOUR-REPO/main/cards/mobile.svg">
+  <img alt="Pixel profile for YOUR-LOGIN" src="https://raw.githubusercontent.com/YOUR-LOGIN/YOUR-REPO/main/cards/desktop.svg" width="100%">
+</picture>
+<sub><a href="https://github.com/SivvonYoon/afterplay/blob/main/ARTWORK.md">afterplay · Art credits &amp; licenses</a></sub>
+```
 
-![기술 아이콘 예시 30종](./art/skills/preview.svg)
+</details>
 
-공개 소개와 직접 만든 공개 저장소의 주 언어·주제·설명에서 알려진 키워드를 찾는다. 소개, 주 언어, 주제, 설명 순으로 가중치를 둔다. 관심사는 최대 4개, 기술은 기본 20개를 제안한다. 기술은 숙련도 평가가 아니며 자동 추천이 틀릴 수 있다. 정보가 부족하면 빈 항목을 숨긴다. 소개 원문은 출력하지 않는다. 비공개 저장소와 포크, 보관·비활성화된 프로젝트는 추천에서 제외한다.
+## 꾸미기 · Settings
 
-원하는 것만 바꾸려면 `profile.json`을 아래 예시처럼 작성한다. `your-login`을 본인 GitHub 계정명으로 바꾼다. 다른 계정의 설정은 적용되지 않는다. 기본 브랜치에 저장하면 카드가 갱신된다.
+[기술 아이콘 310종과 ID · All 310 skill icons and IDs](SKILLS.md)
+
+![기술 아이콘 30종 · A sample of 30 skill icons](./art/skills/preview.svg)
+
+| 설정 위치 · Where | 한국어 | English |
+| --- | --- | --- |
+| 자동 · Automatic | 설정을 비워 두면 포크 소유자의 공개 이름, 소개와 공개 저장소에서 관심사 최대 4개와 기술 최대 20개를 추천한다. 이름이 없거나 지원하지 않는 문자면 계정명을 쓴다. | Leave settings empty to infer up to four interests and 20 skills from the fork owner’s public profile and repositories. Missing or unsupported names fall back to the login. |
+| GitHub | 파일 편집 없이 **Settings → Secrets and variables → Actions → Variables**에 `AFTERPLAY_PROFILE`을 만들고 아래 JSON을 넣는다. 저장 후 Actions를 다시 실행한다. | Add the JSON below as an Actions variable named `AFTERPLAY_PROFILE` under **Settings → Secrets and variables → Actions → Variables**. Run the workflow again. |
+| [profile.json](profile.json) | 파일로 관리하려면 아래 설정을 `profiles` 안의 본인 계정명 아래 둔다. 기본 브랜치에서 이 파일을 바꾸면 바로 실행된다. 변수에 있는 항목이 우선한다. | To keep settings in Git, place the same object under your login in `profiles`. Changes to this file on the default branch trigger a run. The variable overrides matching fields. |
+| 계정 · Owner | 실행한 사람이 누구든 개인 포크 소유자 기준이다. 변수에는 표시 설정만 넣는다. 계정명·토큰·집계 범위는 덮어쓸 수 없다. | The personal fork owner supplies the identity, even when a collaborator starts a run. The display variable cannot override the account, token or data scope. |
+
+**변수 설정 예시 · Example variable**
+
+```json
+{
+  "name": "김나래 Narae Kim",
+  "focus": ["게임 개발", "Graphics & Audio"],
+  "addSkills": ["vscode", "blender", "godot"],
+  "excludeSkills": ["css"],
+  "skillLimit": 15,
+  "showStreakDates": false
+}
+```
+
+<details>
+<summary>설정 파일 예시 · Equivalent profile.json</summary>
 
 ```json
 {
@@ -141,160 +212,94 @@ The [calendar](occasions.mjs) follows the selected time zone and the Korean luna
       "focus": ["게임 개발", "Graphics & Audio"],
       "addSkills": ["vscode", "blender", "godot"],
       "excludeSkills": ["css"],
-      "skillLimit": 15
+      "skillLimit": 15,
+      "showStreakDates": false
     }
   }
 }
 ```
 
-| 원하는 결과 | 내 계정 설정 |
-| --- | --- |
-| 이름·관심사·기술을 자동으로 | 해당 항목을 생략하거나 `"auto"`로 설정한다. 전체 초기화는 `{"profiles": {}}`로 한다. |
-| 한글 이름 | `"name": "김나래"` 또는 `"name": "김나래 Narae Kim"`으로 지정한다. 한영 병기 시 영문은 제목에, 한글은 계정명 옆에 놓인다. 현대 한글 11,172자와 호환 자모 51자, 출력 가능한 ASCII를 지원한다. 긴 제목은 화면 폭에 맞춰 줄인다. |
-| 직접 적은 관심사 | `"focus": ["컴퓨터 비전", "픽셀 아트"]`처럼 최대 6개까지 입력한다. `[]`로 숨긴다. |
-| 직접 고른 순서만 사용 | `"skills": ["rust", "react", "docker", "vscode"]`로 목록을 지정한다. 최대 40개다. `[]`로 숨기려면 `addSkills`도 비운다. |
-| 자동 추천에 추가·제외 | `addSkills`를 맨 앞에 고정한다. `excludeSkills`가 우선하며 중복은 하나로 합친다. `skillLimit`은 0~40으로 설정한다. 고정 기술은 한도보다 많아도 40개까지 유지한다. |
+</details>
 
-### 집계 범위 선택
+| 옵션 · Option | 한국어 | English |
+| --- | --- | --- |
+| `name` | 한글과 영문을 함께 쓰면 영어는 제목, 한글은 계정 옆에 표시한다. 현대 한글 11,172자, 호환 자모 51자, 출력 가능한 ASCII를 지원한다. | With both scripts, English goes in the title and Hangul beside the handle. All 11,172 modern Hangul syllables, 51 compatibility jamo and printable ASCII are supported. |
+| `focus` | 관심사 최대 6개를 지정한다. 빈 배열로 숨긴다. | Set up to six interests. Use `[]` to hide them. |
+| `skills` | 직접 고른 순서대로 최대 40개를 표시한다. 이름·관심사·기술은 생략하거나 `"auto"`로 되돌린다. | List up to 40 skills in display order. Omit a name, focus or skills field or set it to `"auto"` for automatic selection. |
+| `addSkills` · `excludeSkills` | 추가한 기술은 맨 앞에 놓인다. 제외 목록이 우선한다. 기술을 숨기려면 `skills`와 `addSkills`를 모두 `[]`로 둔다. | Pinned skills go first. Exclusions win. Set both `skills` and `addSkills` to `[]` to hide the inventory. |
+| `skillLimit` | 자동 추천 수를 0~40으로 조절한다. 직접 고정한 기술은 최대 40개까지 유지된다. | Limit suggestions to 0–40. Pinned items remain visible up to the 40-item cap. |
+| `theme` · `motion` | 기본값은 `"palace"`와 `true`다. `"planet"`은 토성, `false`는 정지 화면이다. 기기의 동작 줄이기도 지원한다. | The default is `"palace"` with motion on. Choose `"planet"` for Saturn or `false` for a still scene. Reduced motion is respected. |
+| `hearts` | 0~3 사이에서 반 칸씩 정한다. 기본값은 `2.5`다. | Choose 0–3 in half steps. The default is `2.5`. |
+| `player` | 기본값 `"sequence"`는 공개 포크 등록 순서다. `"github"`, `"compact"` 또는 `"007"` 같은 문자열도 가능하다. | Use registration order with `"sequence"`, your numeric GitHub ID with `"github"`, base 36 with `"compact"` or a string such as `"007"`. |
+| `showStats` | `false`면 통계 수집과 통계 패널을 모두 끈다. 공개 프로필 맞춤 설정은 유지된다. | Set to `false` to skip stats and remove the panels. Public personalization stays on. |
+| `showRank` · `showStreak` | 각각 `false`로 랭크 또는 연속 커밋 기록을 숨기고 관련 추가 조회를 건너뛴다. | Set either to `false` to hide the grade or streak and skip the corresponding extra lookups. |
+| `showStreakDates` | 기본값은 `true`다. 일수만 공개하려면 `false`로 바꾼다. | The default is `true`. Use `false` to show streak lengths without date ranges. |
 
-| 원하는 범위 | 저장소의 Settings → Secrets and variables → Actions |
-| --- | --- |
-| 공개만 (기본) | Variables 탭에서 `AFTERPLAY_INCLUDE_PRIVATE`를 비워 두거나 `false`로 지정한다. |
-| 공개와 비공개 합산 | Secrets 탭에 `AFTERPLAY_TOKEN`을 저장하고 Variables 탭에서 `AFTERPLAY_INCLUDE_PRIVATE`를 `true`로 설정한다. |
+<details>
+<summary>추천과 번호의 기준 · Suggestions and player numbers</summary>
 
-비공개 합산은 선택 사항이다. 본인 소유 저장소에만 접근하는 [세분화된 토큰](https://github.com/settings/personal-access-tokens)을 만들고 필요한 항목에만 읽기 권한을 부여한다. [저장소·언어](https://docs.github.com/en/rest/repos/repos#list-repository-languages)는 `Metadata`, [커밋](https://docs.github.com/en/rest/commits/commits#list-commits)은 `Contents`, [PR·리뷰](https://docs.github.com/en/rest/pulls/reviews#list-reviews-for-a-pull-request)는 `Pull requests`, [이슈](https://docs.github.com/en/rest/issues/issues#list-repository-issues)는 `Issues`를 확인한다. `Contents`는 소스도 읽을 수 있고 PR·이슈 권한은 본문에 접근할 수 있다. 토큰을 `profile.json`이나 코드에 넣지 말고 포크의 Actions 시크릿에만 저장한다. 설정과 워크플로 변경을 검토한 뒤 합산을 켠다. 포크는 원본의 시크릿을 이어받지 않는다.
+| 항목 · Item | 한국어 | English |
+| --- | --- | --- |
+| 기술 · Skills | 소개, 주 언어, 주제, 설명에서 키워드를 찾는다. 포크, 비공개, 보관 및 비활성화 저장소는 추천에서 제외한다. 소개 원문은 카드에 싣지 않는다. | Suggestions use keywords in the bio, primary languages, topics and descriptions. Forks and private, archived or disabled repositories are excluded. The bio is never printed on the card. |
+| [번호 · Player](players.json) | 최초 제작자는 001이다. [공개 포크 목록](https://docs.github.com/en/rest/repos/forks#list-forks)에서 새로 확인한 소유자를 생성 시각과 저장소 ID 순으로 등록한다. 이름을 바꾸거나 재포크해도 기존 번호를 쓴다. 등록 전이거나 별도 복사본이면 000이다. | The original creator is 001. Newly seen public fork owners are registered by creation time and repository ID per batch. Renaming or re-forking keeps the number. Unregistered or standalone copies use 000. |
+| 등록 · Registry | 포크 이벤트와 예약 실행으로 갱신한다. 공개 계정 숫자 ID의 해시를 순서대로 보관한다. 공개 ID를 아는 사람은 해시를 대조할 수 있다. | Fork events and scheduled runs update the registry. It holds hashes of public numeric IDs in order. Anyone who knows a public ID can compare its hash. |
 
-합계와 언어별 비율, 등급, 연속 커밋 일수는 카드와 공개 커밋 이력에 남는다. 날짜 표시를 켜면 두 기록의 시작일과 종료일도 공개된다. 비공개 저장소 이름, 개별 기록, 커밋 메시지, 언어별 바이트 수는 저장하지 않는다. 공개만으로 되돌려도 이전 커밋의 수치는 남는다. 일부 저장소만 허용한 토큰으로는 빠진 저장소를 모두 감지할 수 없다.
+</details>
 
-### 꾸미기
+## 통계 · Stats
 
-- `hearts`는 0~3 사이의 반 칸 단위로 지정한다. `2.5`는 하트 두 개와 나머지 한 개의 왼쪽 절반을 채운다.
+| 범위 · Scope | 한국어 | English |
+| --- | --- | --- |
+| 공개 · Public | 기본값이다. 개인 토큰이 필요 없다. `AFTERPLAY_INCLUDE_PRIVATE`를 비우거나 `false`로 설정한다. | The default needs no personal token. Leave `AFTERPLAY_INCLUDE_PRIVATE` unset or set it to `false`. |
+| 합산 · Combined | 선택 사항이다. 포크의 Actions **Secrets**에 `AFTERPLAY_TOKEN`을 저장하고 **Variables**에서 `AFTERPLAY_INCLUDE_PRIVATE`를 `true`로 설정한다. | Optional. Store `AFTERPLAY_TOKEN` in your fork’s Actions **Secrets** and set `AFTERPLAY_INCLUDE_PRIVATE` to `true` in **Variables**. |
+| 공개되는 정보 · Output | 합계, 비율, 선택한 등급·연속 일수·기간은 공개 Git 이력에 남는다. 저장소명, 개별 기록, 커밋 메시지, 언어별 바이트 수는 싣지 않는다. | Totals, percentages and enabled grades, streaks and dates remain in public Git history. Cards omit repository names, individual records, commit messages and raw byte counts. |
 
-- `theme`에 `palace`를 쓰면 절기와 기념일에 따라 그림이 바뀌고 꽃잎, 빗줄기, 반딧불이, 낙엽, 눈이 이름 뒤의 하늘까지 움직인다. 새 장면은 현지 날짜가 바뀐 뒤 첫 갱신부터 표시된다. `planet`은 기존 토성 그림이다.
-- `motion`이 `true`이면 4초 동안 날씨는 16칸, 곰방대 연기는 32칸을 움직인다. 학은 2초마다 32칸으로 날갯짓한다. 동작 줄이기 설정이나 `false`에서는 한 장만 표시한다. 정수 좌표로 그리며 반응형 너비에 따라 화면에서 한 칸이 차지하는 실제 픽셀 수는 달라질 수 있다.
-### PLAYER 번호
+<details>
+<summary>비공개 통계 권한과 누락 방지 · Optional access and coverage checks</summary>
 
-첫 제작자는 **001**이다. 새 개인 포크는 기본으로 **002, 003, …** 순서를 받는다. 원본의 [공개 포크 목록](https://docs.github.com/en/rest/repos/forks#list-forks)에서 새로 확인한 계정을 생성 시각 순으로 등록한다. 같은 시각이면 저장소 ID 순서를 따른다. 만약 계정 이름을 바꾸거나 포크를 삭제했다가 다시 만들어도 등록된 번호는 유지된다. GitHub 방문자 수나 실제 실행 횟수를 세지 않는다.
+| 항목 · Item | 한국어 | English |
+| --- | --- | --- |
+| [토큰 · Token](https://github.com/settings/personal-access-tokens) | 자기 소유 저장소로 한정한 읽기 전용 토큰을 쓴다. 코드를 검토하고 Actions 시크릿에만 넣는다. 일부만 허용하면 집계에서 빠진 저장소를 모두 감지할 수 없다. | Use a fine-grained read-only token for your own repositories. Review the workflow and code first. Only use Actions secrets. A token limited to a subset can silently undercount. |
+| [저장소 · Repositories](https://docs.github.com/en/rest/repos/repos#list-repository-languages) | 저장소와 언어 조회는 `Metadata`, [커밋](https://docs.github.com/en/rest/commits/commits#list-commits)은 `Contents`를 확인한다. 후자는 소스도 읽을 수 있다. | Check `Metadata` for repositories and languages and `Contents` for commits. The latter also grants access to source files. |
+| [PR](https://docs.github.com/en/rest/pulls/reviews#list-reviews-for-a-pull-request) · [Issues](https://docs.github.com/en/rest/issues/issues#list-repository-issues) | 랭크에 비공개 활동을 포함하려면 `Pull requests`와 `Issues` 읽기 권한을 확인한다. 두 권한은 본문 접근도 허용한다. | For private rank inputs check read access to `Pull requests` and `Issues`. This also covers their text. |
+| 보호 · Safeguards | 합산한 저장소나 커밋 수가 줄거나 조회가 실패하면 덮어쓰기를 멈춘다. 조건이 맞으면 이전 통계를 유지한 채 계절만 바뀐다. 실행 실패 표시를 확인한다. | A drop in combined repository or commit counts, or an incomplete request, stops replacement. An eligible matching card may refresh the scene while keeping prior totals. Check failed runs. |
+| 확인 · Diagnose | 수동 실행에서 커밋 수 감소를 감지하면 접근 여부를 점검한다. 실제 삭제로 기준이 바뀌었다면 로컬에서 새 결과를 검토한 뒤 두 카드를 함께 커밋한다. | A manual run can diagnose reduced commit coverage. After an intentional deletion, review a fresh local build and commit both cards to reset the baseline. |
 
-[등록 목록](players.json)은 공개 계정의 숫자 ID에서 계산한 해시를 순서대로 저장한다. 원본 저장소의 [포크 이벤트](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#fork)와 정기 실행에서 갱신한다. 계정명과 이메일은 목록에 쓰지 않는다. 공개 ID를 아는 사람은 해시를 대조할 수 있다. 공개 포크 목록에 없는 로컬 미리보기나 별도 복사본은 `000`으로 표시한다. 목록이 늦게 갱신되면 다음 실행에서 다시 확인한다.
+</details>
 
-### 갱신 시간 설정
+| 항목 · Metric | 한국어 | English |
+| --- | --- | --- |
+| 저장소와 [커밋](https://docs.github.com/en/rest/search/search#search-commits) · Repositories and commits | 저장소는 본인 소유 포크도 센다. 커밋은 선택한 범위에서 작성자로 검색된 수라서 기여 달력이나 전체 브랜치의 합과 다를 수 있다. | Repositories include owned forks. Commits use author search within your selected scope and can differ from the contribution graph or counts across branches. |
+| 언어 · Languages | 포크를 제외한 본인 소유 저장소의 언어별 코드 바이트를 합산한다. 상위 세 언어와 나머지를 백분율로 표시한다. | Language shares use code bytes in owned non-forks. The top three languages and the remainder are shown as percentages. |
+| 연속 커밋 · Streak | 설정한 시간대에서 작성일이 이어지는 날을 센다. 오늘 첫 커밋 전에는 어제까지의 기록을 유지한다. 최장 기록이 같으면 최근 기간을 쓴다. | Consecutive author dates count once per local day. Yesterday’s streak holds until today’s first commit. The most recent interval wins a tie. |
+| [랭크 · Rank](https://github.com/anuraghazra/github-readme-stats/blob/master/src/calculateRank.js) | 커밋, 작성한 PR과 이슈, 리뷰한 PR, 포크를 제외한 저장소의 별과 팔로워를 반영한 afterplay 등급이다. | The afterplay grade uses commits, authored PRs and issues, distinct PRs reviewed, stars on owned non-forks and followers. It is independent of GitHub. |
 
-각 저장소는 [갱신 설정](.github/workflows/refresh.yml)의 `timezone`에 지정한 지역에서 매일 오전 8시 17분과 오후 8시 17분에 카드를 갱신한다. 이 프로필은 `Asia/Seoul`을 쓴다. 자신의 저장소에서는 `timezone` 한 줄을 `Europe/Paris`, `America/New_York` 등 원하는 IANA 시간대로 바꾸고 기본 브랜치에 저장한다. 일광 절약 시간도 현지 기준을 따른다. 공개 저장소에서는 선택한 시간대가 보인다.
+## 자동 갱신 · Refresh
 
-포크에서 처음 사용할 때는 Actions 탭에서 워크플로와 예약 실행을 활성화한다. [수동 실행](../../actions/workflows/refresh.yml)도 가능하다. 결과가 달라진 경우에만 카드 파일을 커밋한다. [GitHub 예약 실행](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)은 혼잡할 때 지연될 수 있고, 공개 저장소에서 60일 동안 활동이 없으면 자동으로 비활성화된다.
+| 항목 · Item | 한국어 | English |
+| --- | --- | --- |
+| [시간대 · Time zone](.github/workflows/refresh.yml) | `timezone`을 원하는 IANA 시간대로 바꾼다. 기본값은 `Asia/Seoul`이다. 현지 오전과 오후 8시 17분에 실행하고 결과가 바뀔 때만 커밋한다. | Set `timezone` to an IANA zone. The default is `Asia/Seoul`. Runs start at 08:17 and 20:17 local time and commit changed files only. |
+| [예약 · Schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) | 공개 저장소라면 시간대도 공개된다. 혼잡할 때 지연될 수 있고 60일간 활동이 없으면 예약이 꺼질 수 있다. 필요하면 기본 브랜치에서 수동 실행한다. | The zone is visible in a public repository. Busy periods can delay runs. After 60 days without activity, public schedules can be disabled. Run manually on the default branch as needed. |
 
-저장소 수는 본인 소유 포크를 포함한다. 커밋 수는 선택한 범위에서 GitHub가 검색한 작성자 기준 합계다. 모든 브랜치의 합이나 기여 달력과 다를 수 있다. 언어는 포크를 제외한 본인 소유 저장소의 코드 바이트 수로 합산한다. 상위 세 언어와 나머지 비율의 합은 100%다. 집계가 불완전하면 예약 실행은 기존 통계를 보존하고 계절 그림만 갱신한다. 이미 설정한 토큰으로 조회가 실패하면 실행 결과도 실패로 표시한다. 기존 합산 카드보다 저장소나 커밋 수가 감소하면 자동 교체를 멈춘다. 실제로 저장소를 삭제했다면 로컬에서 다시 집계해 확인한 뒤 카드 두 장을 갱신한다.
+## 미리보기 · Preview
 
-**연속 커밋**은 설정한 시간대에서 작성일이 이어진 날의 수다. 하루에 여러 번 커밋해도 하루로 센다. 오늘 첫 커밋 전에는 어제까지의 기록을 유지한다. [프로필 설정](profile.json)의 `showStreakDates`가 `true`면 현재 기록과 최장 기록 아래에 첫날과 마지막으로 커밋한 날을 표시한다. 하루짜리 기록은 날짜 하나만 쓴다. 최장 기록이 여럿이면 가장 최근 기간을 표시한다. 기간을 숨기려면 `false`로 바꾸거나 이 항목을 지운다.
-
-저장소 목록과 언어 비율이 맞아도 비공개 커밋이 검색되지 않을 수 있다. 수동 실행에서 커밋 합계가 줄면 공개 검색과 비공개 검색을 분리해 확인하고, 소유한 비공개 저장소 한 곳에서 [커밋 목록](https://docs.github.com/en/rest/commits/commits#list-commits) 접근 여부를 검사한다. 응답 본문을 버리고 진단 결과만 로그에 남긴다. 목록 API의 `Contents` 읽기는 소스 파일까지 읽을 수 있는 권한이다. 권한이 불명확하면 기존 집계를 유지하고 결과를 먼저 확인한다.
-
-**랭크**는 [GitHub Readme Stats 계산식](https://github.com/anuraghazra/github-readme-stats/blob/master/src/calculateRank.js)을 응용한 afterplay 등급이다. 누적 커밋, 작성한 PR과 이슈, 리뷰한 PR 수, 포크를 제외한 소유 저장소의 별, 공개 팔로워 수를 반영한다. 같은 PR을 여러 번 리뷰해도 한 번으로 센다. GitHub에서 부여하는 공식 순위와는 무관하다.
-
-## English
-
-### Start with a fork
-
-1. **Fork** this repo to your personal account. You can leave the files unchanged. The copied example remains visible until your first refresh.
-2. Open **Actions** in your fork, enable workflows, then choose **Refresh profile cards → Run workflow** on the default branch. [GitHub disables workflows on new forks by default](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories).
-3. Copy the `<picture>` block from the successful run’s **Summary** to your profile repository’s `README.md`. It includes your actual repository name, branch and both screen sizes. The two image URLs stay the same across refreshes.
-
-The fork owner supplies the identity for the display name, handle, player ID, repositories, commits, languages, rank and streak. A collaborator running the workflow cannot change the identity. Use a personal account. Public mode requires no personal token.
-
-### Edit your name, interests and skills
-
-[Browse all 310 pixel icons and IDs](SKILLS.md) · [Edit profile.json](profile.json)
-
-The picker looks for known terms in your public bio and the main languages, topics and descriptions of your own public projects. It weights those signals in that order and suggests up to four interests and 20 skills by default. These are suggestions, not proficiency scores. It skips forks, private projects, archived and disabled repositories. It leaves empty sections out and never prints the raw bio or descriptions.
-
-To override individual fields, replace `your-login` in this [example configuration](#내-이름과-관심사-기술-설정하기) with your GitHub username. Commit [profile.json](profile.json) to the default branch to refresh. Only the matching account’s entry applies.
-
-| Preference | Setting under your login |
-| --- | --- |
-| Automatic | Omit a field or use `"auto"` for `name`, `focus` or `skills`. Reset everything with `{"profiles": {}}`. |
-| Name | Use `"name": "김나래"` or `"name": "김나래 Narae Kim"`. A bilingual name places English in the title and Hangul beside the handle. All 11,172 modern Hangul syllables, 51 compatibility jamo and printable ASCII are available. Unsupported public names fall back to the login. Long titles are shortened to fit. |
-| Focus | Set up to six lines with `"focus": ["Game design", "Graphics"]`. Use `[]` to hide this section. |
-| Exact order | Set `"skills": ["rust", "react", "docker", "vscode"]` for up to 40 icons. Empty both `skills` and `addSkills` to hide the inventory. |
-| Keep suggestions | Pin IDs first with `addSkills`. Remove IDs with `excludeSkills`, which wins over pins. Duplicates collapse. Set `skillLimit` to 0–40. Pins survive a lower limit, up to 40. |
-
-```json
-{
-  "profiles": {
-    "your-login": {
-      "name": "Kim Narae",
-      "addSkills": ["vscode", "blender", "godot"],
-      "excludeSkills": ["css"],
-      "skillLimit": 15
-    }
-  }
-}
-```
-
-Set `hearts` from 0 to 3 in half-heart steps. For example, `2.5` fills two hearts and half of the third.
-
-### Choose which statistics to share
-
-Open **Settings → Secrets and variables → Actions** in your copy of the repository.
-
-| Coverage | Actions settings |
-| --- | --- |
-| Public only (default) | Leave `AFTERPLAY_INCLUDE_PRIVATE` unset or set the variable to `false`. |
-| Combined | Add an Actions secret named `AFTERPLAY_TOKEN`, then set the variable `AFTERPLAY_INCLUDE_PRIVATE` to `true`. |
-
-Private aggregation is optional. Create a [fine-grained token](https://github.com/settings/personal-access-tokens) for your own repositories. Use read-only permissions for the data you want to include. Check `Metadata` for [repositories and languages](https://docs.github.com/en/rest/repos/repos#list-repository-languages), `Contents` for [commits](https://docs.github.com/en/rest/commits/commits#list-commits), `Pull requests` for [PRs and reviews](https://docs.github.com/en/rest/pulls/reviews#list-reviews-for-a-pull-request), and `Issues` for [issues](https://docs.github.com/en/rest/issues/issues#list-repository-issues). Contents access also permits reading source files, and issue and PR permissions grant access to their text. Store the token only as an Actions secret on your own fork. Review changes before enabling combined mode. Forks do not inherit secrets.
-
-Combined totals, percentages, grades and streak lengths remain in public Git history even after you switch back. Enabling dates also publishes the endpoints of both streaks. The cards omit repository names, private activity details, messages and per-language byte counts. A token limited to a subset of private repositories can silently undercount. If combined data is incomplete, Actions keeps the prior totals and can still update the season on a matching card. A failed credential check is visible as a failed run. A decrease in the owned repository or commit count pauses automatic replacement. After an intentional deletion, review a fresh local build and commit both cards to reset the baseline.
-
-### Personalize the scene
-
-Set `theme` to `palace` for Korean seasonal and holiday scenes. Petals, rain, fireflies, leaves and snow move across the entire sky behind the player name. The scene changes at the first refresh on the local date of each occasion or solar term. Set `theme` to `planet` for the original Saturn. Set `motion` to `false` for a still scene. Animations also respect reduced motion. Pixel runs use integer coordinates. At fractional display sizes, the browser may allocate different numbers of screen pixels to adjacent cells.
-
-### Player numbers
-
-The creator holds **001**. The default `sequence` mode assigns **002, 003, …** to newly discovered personal accounts in the [public fork network](https://docs.github.com/en/rest/repos/forks#list-forks), ordered by creation time and repository ID within each batch. A rename or a deleted fork does not release a registered number. This counts public fork owners, not visitors or installations.
-
-The source workflow checks [fork events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#fork) and scheduled runs. The public [register](players.json) holds hashes of public numeric account IDs in registration order. It stores no names or emails. Anyone who knows a public ID can compare its hash. A local preview or standalone copy outside the public fork network shows `000`. A fork that is still being indexed is checked again on the next refresh.
-
-### Choose your time zone
-
-Each repository refreshes at 08:17 and 20:17 in the time zone set in its [workflow](.github/workflows/refresh.yml). Change the single `timezone` value from `Asia/Seoul` to an IANA zone such as `Europe/Paris` or `America/New_York` and save it on the default branch. GitHub follows local daylight saving rules. This setting is visible in a public repository.
-
-On a fork, enable Actions and scheduled runs in the Actions tab. Use [Run workflow](../../actions/workflows/refresh.yml) for an extra refresh. [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can run late during high load. GitHub disables scheduled workflows after 60 days of inactivity in a public repository.
-
-The repository count includes owned forks. Commits are the author's [GitHub search total](https://docs.github.com/en/rest/search/search#search-commits) within the chosen scope. Search coverage differs from all-branch totals and the contribution calendar. Language shares use [code bytes](https://docs.github.com/en/rest/repos/repos#list-repository-languages) across owned non-fork repositories, grouped into the top three and Other.
-
-**Commit streak** counts distinct consecutive author dates in your configured time zone. Until your first commit today, yesterday's streak stays active. Set `showStreakDates` to `true` in [profile.json](profile.json) to show the first and last actual commit date under each streak. One-day streaks show one date. The most recent run wins a tie. Set the option to `false` or omit it to hide the dates. Incomplete search pages never produce a partial streak.
-
-Repository and language access can succeed while private commit search is incomplete. A manual refresh that detects a lower commit count compares public and private search coverage and checks access to the [commit list](https://docs.github.com/en/rest/commits/commits#list-commits) in one owned private repository. It discards that response body and logs only fixed diagnostic messages. The commit list endpoint requires `Contents` read access, which also allows reading code. Review this tradeoff before changing permissions.
-
-**Rank** is an afterplay grade based on the [GitHub Readme Stats formula](https://github.com/anuraghazra/github-readme-stats/blob/master/src/calculateRank.js) ([MIT license](licenses/github-readme-stats.txt)). It uses lifetime commits, authored PRs and issues, distinct PRs reviewed, stars on owned non-forks and public followers. Repeated reviews on the same PR count once. GitHub does not assign this grade.
-
-### Embed
-
-실행 요약의 코드를 쓰거나 아래의 `YOUR-LOGIN`과 `YOUR-REPO`, `main`을 본인 계정·저장소·기본 브랜치로 바꾼다.
-
-Use the snippet from your workflow summary or replace `YOUR-LOGIN`, `YOUR-REPO` and `main` below.
-
-```html
-<picture>
-  <source media="(max-width: 620px)" srcset="https://raw.githubusercontent.com/YOUR-LOGIN/YOUR-REPO/main/cards/mobile.svg">
-  <img alt="Pixel profile for YOUR-LOGIN" src="https://raw.githubusercontent.com/YOUR-LOGIN/YOUR-REPO/main/cards/desktop.svg" width="100%">
-</picture>
-```
-
-### Local build · 로컬 실행
-
-Node.js 22 이상에서 외부 패키지 설치 없이 실행한다. 로컬은 GitHub `origin`의 소유자를 사용한다. 로컬에서 다른 공개 계정을 시험할 때만 `AFTERPLAY_LOGIN`을 설정한다. Actions에서는 포크 소유자가 항상 우선한다. 공개 정보가 많은 계정은 GitHub API 사용량 한도에 따라 시간이 더 걸릴 수 있다.
-
-Use Node.js 22 or later. The renderer has no runtime dependencies. Local builds use the owner of your GitHub `origin`. You can set `AFTERPLAY_LOGIN` locally for a preview. Actions always uses the repository owner. GitHub rate limits can delay larger accounts. A partial search never overwrites a complete snapshot.
+| 항목 · Item | 한국어 | English |
+| --- | --- | --- |
+| 로컬 · Local | Node.js 22 이상에서 설치 없이 실행한다. 아래 명령은 예시 정보로 칠석을 그린다. `.preview/index.html`에서 두 크기를 함께 본다. GitHub 접속이나 카드 덮어쓰기가 없다. | Use Node.js 22+ with no package install. The command renders Chilseok using sample data. Open `.preview/index.html` for both layouts. It works offline and leaves published cards untouched. |
+| 설정 · Options | `example` 대신 설정 파일에 있는 계정명을 써서 표시 설정을 확인한다. `--date`는 지정한 날짜, `--zone`은 현재 시각의 현지 날짜를 쓴다. `--still`로 멈춘 그림을 본다. | Replace `example` with a profile key to preview its settings. Use `--date` for a given day or `--zone` for today in a chosen time zone. Add `--still` for a static render. |
 
 ```sh
+node scripts/preview.mjs example --date 2026-08-19
 node --test
-node build.mjs
 ```
 
-### Use the renderer
+<details>
+<summary>개발자용 · Build and render</summary>
+
+| 작업 · Task | 한국어 | English |
+| --- | --- | --- |
+| `node gallery.mjs` | 절기와 기념일 갤러리를 다시 만든다. 격자의 한 칸은 정수 좌표다. 화면에 표시되는 실제 크기는 브라우저 배율에 따라 달라진다. | Rebuild the calendar gallery. Every dot sits on the integer grid. Physical sizes depend on browser scaling. |
+| `node build.mjs` | GitHub에서 조회해 실제 카드 두 장을 쓴다. 로컬에서는 Git 원격 소유자를 쓰며 `AFTERPLAY_LOGIN`으로 바꿀 수 있다. Actions는 포크 소유자를 사용한다. | Read GitHub and replace both cards. Local builds use the owner of the Git remote unless `AFTERPLAY_LOGIN` is set. Actions always uses the fork owner. |
 
 ```js
 import { readProfile, renderCard } from './index.mjs';
@@ -305,9 +310,23 @@ import { collectActivity } from './activity.mjs';
 const config = readProfile();
 const request = publicReader(config.login);
 const profile = await personalize(config, request);
-const stats = await collectStats(profile.login, { request });
-Object.assign(stats, await collectActivity(profile.login, stats, { request }));
+const stats = profile.showStats ? await collectStats(profile.login, { request }) : {};
+if (profile.showStats) {
+  Object.assign(stats, await collectActivity(profile.login, stats, {
+    request, showRank: profile.showRank, showStreak: profile.showStreak
+  }));
+}
 const svg = renderCard(profile, stats, 'desktop');
 ```
 
-[Profile tests](test/fork.test.mjs) · [Offline skill catalog](SKILLS.md) · [Artwork and fonts](ARTWORK.md)
+</details>
+
+## 라이선스 · Licenses
+
+| 대상 · Scope | 한국어 | English |
+| --- | --- | --- |
+| [MIT](LICENSE) | 원본 코드와 사용 문서에는 저작권 및 허가 고지를 유지한다. | Keep the copyright and permission notice with the original code and documentation. |
+| [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 직접 그린 도트와 애니메이션 프레임은 출처와 수정 여부를 밝히면 상업적으로도 이용할 수 있다. | Original art and animation frames may be reused commercially with attribution, a license link and a note of changes. |
+| [출처와 예외 · Credits and exceptions](ARTWORK.md) | 해태, 박물관 자료, 글꼴과 외부 아이콘은 개별 조건을 따른다. | See the separate terms for the Haetae adaptation, museum works, fonts and third-party icons. |
+
+[의견 나누기 · Discussions](https://github.com/SivvonYoon/afterplay/discussions) · [오류 신고 · Report a bug](https://github.com/SivvonYoon/afterplay/issues/new)

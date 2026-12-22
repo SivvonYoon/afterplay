@@ -43,6 +43,7 @@ jobs:
         id: render
         env:
           AFTERPLAY_PUBLIC_TOKEN: ${{ github.token }}
+          AFTERPLAY_PROFILE: ${{ vars.AFTERPLAY_PROFILE }}
           AFTERPLAY_INCLUDE_PRIVATE: ${{ vars.AFTERPLAY_INCLUDE_PRIVATE || 'false' }}
           AFTERPLAY_TOKEN: ${{ vars.AFTERPLAY_INCLUDE_PRIVATE == 'true' && secrets.AFTERPLAY_TOKEN || '' }}
         run: node build.mjs

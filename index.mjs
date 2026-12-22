@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { sequenceNumber } from './players.mjs';
+import { cleanText, supportedText } from './hangul.mjs';
+import { pickSkills } from './skills.mjs';
 
 export { renderCard, inventoryNames } from './screen.mjs';
 
@@ -31,7 +33,17 @@ export function ownerLogin(env=process.env,remote=()=>{
   return checkLogin(match[1]);
 }
 
-export function settingsFor(file,login){
+const preferences = new Set([
+  'name','focus','inventory','skills','addSkills','excludeSkills','skillLimit',
+  'player','theme','motion','hearts','showStats','showRank','showStreak','showStreakDates'
+]);
+const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+function parseSettings(json,source){
+  try { return JSON.parse(json); }
+  catch { throw Error('Invalid JSON in '+source+'. Check quotation marks and trailing commas.'); }
+}
+
+export function settingsFor(file,login,overrides={}){
   checkLogin(login);
   if(!file||typeof file!=='object'||Array.isArray(file))throw Error('Expected profile settings');
   // Older single-account files are read only for their original owner.
@@ -39,17 +51,41 @@ export function settingsFor(file,login){
   if(!profiles||typeof profiles!=='object'||Array.isArray(profiles))throw Error('Invalid profiles map');
   const keys=Object.keys(profiles).filter(k=>k.toLowerCase()===login.toLowerCase());
   if(keys.length>1)throw Error('Duplicate profile owner');
-  const entry=keys.length?profiles[keys[0]]:{};
-  if(!entry||typeof entry!=='object'||Array.isArray(entry))throw Error('Invalid profile settings');
+  const local=keys.length?profiles[keys[0]]:{};
+  if(!object(local))throw Error('Invalid profile settings');
+  // A variable on the fork may change presentation, never the account or the data source.
+  if(!object(overrides)||Object.keys(overrides).some(key=>!preferences.has(key)))
+    throw Error('Use a single object of display options in AFTERPLAY_PROFILE. See the README.');
+  const entry={...local,...overrides};
+  if(Object.hasOwn(overrides,'skills')&&!Object.hasOwn(overrides,'inventory')) delete entry.inventory;
+  if(Object.hasOwn(overrides,'inventory')&&!Object.hasOwn(overrides,'skills')) delete entry.skills;
   if(entry.skills!==undefined&&entry.inventory!==undefined)throw Error('Use either skills or inventory');
   const {name,focus,inventory,skills,addSkills,excludeSkills,skillLimit,
-    player='sequence',theme='palace',motion=true,hearts=2.5,showStreakDates=true}=entry;
-  return {login,name,focus,inventory:skills??inventory,addSkills,excludeSkills,skillLimit,
-    player,theme,motion,hearts,showStreakDates};
+    player='sequence',theme='palace',motion=true,hearts=2.5,
+    showStats=true,showRank=true,showStreak=true,showStreakDates=true}=entry;
+  const config={login,name,focus,inventory:skills===undefined?inventory:skills,addSkills,excludeSkills,skillLimit,
+    player,theme,motion,hearts,showStats,showRank,showStreak,showStreakDates};
+  // Fail before any network access. Never include the user's input in a workflow error.
+  for(const field of ['motion','showStats','showRank','showStreak','showStreakDates'])
+    if(typeof config[field]!=='boolean')throw Error(field+' must be true or false');
+  if(!['palace','planet'].includes(theme))throw Error('theme must be palace or planet');
+  if(typeof hearts!=='number'||!Number.isInteger(hearts*2)||hearts<0||hearts>3)
+    throw Error('hearts must be 0 to 3 in half-heart steps');
+  if(typeof player!=='string'||!(/^[0-9]{1,10}$/.test(player)||['sequence','github','compact'].includes(player)))
+    throw Error('player must be sequence, github, compact or a quoted number');
+  const fits=(s,n)=>typeof s==='string'&&supportedText(cleanText(s))&&cleanText(s).length<=n;
+  if(name!==undefined&&!fits(name,80))throw Error('name must use 1–80 Hangul or printable ASCII characters');
+  if(focus!==undefined&&focus!=='auto'&&(!Array.isArray(focus)||focus.length>6||focus.some(s=>!fits(s,120))))
+    throw Error('focus must be auto or up to six lines of 1–120 Hangul or printable ASCII characters');
+  for(const field of ['skills','inventory','addSkills','excludeSkills','skillLimit'])
+    if(entry[field]===null)throw Error(field+' cannot be null');
+  pickSkills(config,[]);
+  return config;
 }
 
-export function readProfile(file=new URL('./profile.json',import.meta.url),login=ownerLogin()) {
-  return settingsFor(JSON.parse(readFileSync(file,'utf8')),login);
+export function readProfile(file=new URL('./profile.json',import.meta.url),login=ownerLogin(),variable=process.env.AFTERPLAY_PROFILE) {
+  const settings=parseSettings(readFileSync(file,'utf8').replace(/^\uFEFF/,''),'profile.json');
+  return settingsFor(settings,login,variable?.trim()?parseSettings(variable,'AFTERPLAY_PROFILE'):{});
 }
 
 // Fetch only the account owner's public identifier. A viewer is never tracked.

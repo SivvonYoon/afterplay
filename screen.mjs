@@ -183,12 +183,14 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
   const top=small?72:94;
   const focusY=top+10, inventoryY=focusY+Math.ceil(details.length/(small?1:2))*14+9;
   const statsY=inventoryY+(rows?rows*47+35:0);
-  const showDates=!bannerOnly && profile.showStreakDates===true && !!stats.streak &&
+  const showStats=profile.showStats!==false;
+  const showStreak=!bannerOnly && showStats && profile.showStreak!==false && !!stats.streak;
+  const showDates=showStreak && profile.showStreakDates===true &&
     ('currentRange' in stats.streak||'longestRange' in stats.streak);
   const rangeLabels=showDates?['current','longest'].map(key=>
     formatRange(stats.streak[key+'Range'],stats.streak[key])):[];
   const extra=showDates?14:0;
-  const h=bannerOnly?top:statsY+(small?148:88)+(stats.streak?(small?52:40)+extra:0);
+  const h=bannerOnly?top:!showStats?statsY+16:statsY+(small?148:88)+(showStreak?(small?52:40)+extra:0);
   const {box,text,icon,seasonal,svg}=canvas(w,h);
   function sparkle(x,y,c) {
     box(x-2,y,5,1,c); box(x,y-2,1,5,c);
@@ -274,21 +276,31 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
     const caption=fit(skillCaption(id),36);
     text(caption,x+16,y+35,dim,1,0,'center');
   });
+  const summary=[banner,...focus,...(inventory.length?['Inventory: '+inventory.map(id=>inventoryNames[id]).join(', ')]:[])];
+  const finish=details=>{
+    text('AFTERPLAY',w-tx,h-13,mint,1,1,'right');
+    const result=svg(name+' on GitHub',details.join('. '));
+    return theme==='palace'?result:result.replace('</desc>','</desc><!--profile '+login+' '+layout+'-->');
+  };
+  if(!showStats)return finish(summary);
   const mx=small?7:14, sw=small?w-2*mx:198;
   function tile(x,y,b) { box(x,y,sw,b,panel,3); }
   tile(mx,statsY,small?56:64);
   label('trophy',stats.coverage==='combined'?'GITHUB STATS':'PUBLIC STATS',mx+10,statsY+10,gold);
-  const grade=stats.rank??'--';
-  if(!/^(?:S|[AB][+-]?|C\+?|--)$/.test(grade))throw new Error('Invalid rank');
-  const values=[['REPOS',stats.repos],['COMMITS',stats.commits],['RANK',grade]];
+  const values=[['REPOS',stats.repos],['COMMITS',stats.commits]];
+  if(profile.showRank!==false){
+    const grade=stats.rank??'--';
+    if(!/^(?:S|[AB][+-]?|C\+?|--)$/.test(grade))throw new Error('Invalid rank');
+    values.push(['RANK',grade]);
+  }
   for(const [k,[tag,value]] of values.entries()) {
-    const x=mx+Math.floor(sw*(k+.5)/3);
+    const x=mx+Math.floor(sw*(k+.5)/values.length);
     if(tag==='RANK'){
-      if(grade!=='--')medal(box,x-26,statsY+20,grade);
-      text(grade,grade==='--'?x:x+13,statsY+25,gold,2,1,'center');
+      if(value!=='--')medal(box,x-26,statsY+20,value);
+      text(value,value==='--'?x:x+13,statsY+25,gold,2,1,'center');
     }else text(num(value),x,statsY+25,white,2,1,'center');
     text(tag,x,statsY+44,dim,1,0,'center');
-    if(k) box(mx+Math.floor(sw*k/3),statsY+24,1,26,edge);
+    if(k) box(mx+Math.floor(sw*k/values.length),statsY+24,1,26,edge);
   }
   const lx=small?mx:w-mx-sw, ly=small?statsY+61:statsY;
   tile(lx,ly,64);
@@ -309,7 +321,7 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
     for(let j=0;j<17;j++) box(lx+75+5*j,yy,4,5,j<active?color:edge);
     text(shares?n.toFixed(1)+'%':String(n),lx+sw-10,yy,dim,1,0,'right');
   });
-  if(stats.streak){
+  if(showStreak){
     const {current,longest}=stats.streak;
     if(![current,longest].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=99999)||current>longest)
       throw new Error('Invalid streak');
@@ -338,14 +350,12 @@ export function renderCard(profile,stats,layout='desktop',term=profileEvent(),{b
     }
   }
   text('SINCE '+stats.since,tx,h-13,dim,1,1);
-  text('AFTERPLAY',w-tx,h-13,mint,1,1,'right');
-  const result=svg(name+' on GitHub',[
-    banner, ...focus, 'Inventory: '+inventory.map(id=>inventoryNames[id]).join(', '),
+  return finish([
+    ...summary,
     ...values.map(([k,v])=>k+' '+v),
-    ...(stats.streak?['Commit streak in days, current '+stats.streak.current+', best '+stats.streak.longest]:[]),
+    ...(showStreak?['Commit streak in days, current '+stats.streak.current+', best '+stats.streak.longest]:[]),
     ...(showDates?['Current dates '+(rangeLabels[0]||'none'),'Best dates '+(rangeLabels[1]||'none')]:[]),
     (shares?'Language shares by code size: ':'Primary languages of original public repositories: ')+
       lang.map(([l,n])=>l+' '+(shares?n.toFixed(1)+'%':n)).join(', ')
-  ].join('. '));
-  return theme==='palace'?result:result.replace('</desc>','</desc><!--profile '+login+' '+layout+'-->');
+  ]);
 }

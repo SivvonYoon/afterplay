@@ -12,7 +12,7 @@ if (!['true','false'].includes(mode)) throw new Error('Set AFTERPLAY_INCLUDE_PRI
 const term=profileEvent();
 const layouts=['desktop','mobile'];
 const token=process.env.AFTERPLAY_TOKEN;
-const combined=mode==='true';
+const combined=profile.showStats && mode==='true';
 const actions=process.env.GITHUB_ACTIONS==='true';
 const previous=layout=>readFile('cards/'+layout+'.svg','utf8');
 let output;
@@ -20,7 +20,7 @@ try {
   const read=publicReader(profile.login,{publicToken:actions?process.env.AFTERPLAY_PUBLIC_TOKEN:undefined});
   profile=await personalize(profile,read);
   const request=combined?fetch:read;
-  const stats=await collectStats(profile.login,{includePrivate:combined,token,request});
+  const stats=profile.showStats?await collectStats(profile.login,{includePrivate:combined,token,request}):{};
   if(combined && actions) {
     const old=await previous('desktop').catch(error=>{if(error.code!=='ENOENT')throw error;return ''});
     try { guardCoverage(old,profile.login,stats); }
@@ -31,12 +31,15 @@ try {
       throw error;
     }
   }
-  Object.assign(stats,await collectActivity(profile.login,stats,{token,request}));
+  if(profile.showStats)Object.assign(stats,await collectActivity(profile.login,stats,{
+    token,request,showRank:profile.showRank,showStreak:profile.showStreak
+  }));
   output=layouts.map(layout=>[layout,renderCard(profile,stats,layout,term)]);
-  console.log('Statistics refreshed with '+stats.coverage+' coverage.');
+  console.log(profile.showStats?'Statistics refreshed with '+stats.coverage+' coverage.':'Profile only. Statistics skipped.');
 } catch(error) {
   const reason=reportFailure(error);
-  if(!actions||!combined||!profile.name||!Array.isArray(profile.focus)) {
+  if(!actions||!combined||!profile.name||!Array.isArray(profile.focus)||
+     !profile.showRank||!profile.showStreak||!profile.showStreakDates) {
     console.error('Refresh stopped. '+reason+' Existing cards were kept.');
     process.exit(1);
   }

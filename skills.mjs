@@ -45,22 +45,22 @@ export function skillId(text) {
 }
 
 export function pickSkills(config,detected) {
-  const parse=values=>{
+  const parse=(values,field)=>{
     if(!Array.isArray(values))throw Error('Skills must be an array or auto');
-    return values.map(value=>{
+    return values.map((value,index)=>{
       const id=skillId(value);
-      if(!id)throw Error('Unknown skill ID. See SKILLS.md');
+      if(!id)throw Error('Unknown skill ID at '+field+'['+index+']. See SKILLS.md');
       return id;
     });
   };
   const limit=config.skillLimit??20;
   if(!Number.isInteger(limit)||limit<0||limit>40)throw Error('skillLimit must be 0 to 40');
-  const exclude=new Set(parse(config.excludeSkills??[]));
+  const exclude=new Set(parse(config.excludeSkills??[],'excludeSkills'));
   const manual=config.inventory??config.skills;
   const auto=manual===undefined||manual==='auto';
-  const pins=parse(config.addSkills??[]);
+  const pins=parse(config.addSkills??[],'addSkills');
   const unique=values=>[...new Set(values)].filter(id=>!exclude.has(id));
-  const selected=unique([...pins,...(auto?detected:parse(manual))]);
+  const selected=unique([...pins,...(auto?detected:parse(manual,'skills'))]);
   if(unique(pins).length>40||(!auto&&selected.length>40))throw Error('At most 40 skills fit on one card');
   return auto?selected.slice(0,Math.max(limit,unique(pins).length)):selected;
 }

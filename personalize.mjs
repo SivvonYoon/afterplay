@@ -164,5 +164,6 @@ export function embed(login,repository,branch){
   const ref=branch.split('/').map(encodeURIComponent).join('/');
   const base='https://raw.githubusercontent.com/'+owner+'/'+repo+'/'+ref+'/cards/';
   return '<picture>\n  <source media="(max-width: 620px)" srcset="'+base+'mobile.svg">\n'+
-    '  <img alt="Pixel profile for '+login+'" src="'+base+'desktop.svg" width="100%">\n</picture>';
+    '  <img alt="Pixel profile for '+login+'" src="'+base+'desktop.svg" width="100%">\n</picture>\n'+
+    '<sub><a href="https://github.com/SivvonYoon/afterplay/blob/main/ARTWORK.md">afterplay · Art credits &amp; licenses</a></sub>';
 }

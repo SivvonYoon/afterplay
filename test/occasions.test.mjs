@@ -8,18 +8,18 @@ import {renderCard,refreshSeason} from '../screen.mjs';
 import {offlineProfile} from '../test-support/profile.mjs';
 
 const daily={
-  dawn:'0101', independence:'0301', work:'0501', children:'0505', carnation:'0508 0515',
+  dawn:'0101', independence:'0301', work:'0501', children:'0505', carnation:'0508', teachers:'0515',
   memorial:'0606', constitution:'0717', liberation:'0815', founding:'1003', hangul:'1009', winterTree:'1225'
 };
 const additions={
   2025:{pouch:'0127 0128 0129 0130',daeboreum:'0212',independence:'0303',hansik:'0405',
-    childrenLotus:'0505',lotusLight:'0506',dano:'0531',vote:'0603',bridge:'0829',harvest:'1005 1006 1007 1008'},
+    childrenLotus:'0505',lotusLight:'0506',dano:'0531',bridge:'0829',harvest:'1005 1006 1007 1008'},
   2026:{pouch:'0216 0217 0218',independence:'0302',daeboreum:'0303',hansik:'0406',lotusLight:'0524 0525',
-    vote:'0603',dano:'0619',liberation:'0817',bridge:'0819',harvest:'0924 0925 0926',founding:'1005'},
+    dano:'0619',liberation:'0817',bridge:'0819',harvest:'0924 0925 0926',founding:'1005'},
   2027:{pouch:'0206 0207 0208 0209',daeboreum:'0221',hansik:'0406',work:'0503',lotusLight:'0513',
     dano:'0609',constitution:'0719',bridge:'0808',liberation:'0816',harvest:'0914 0915 0916',
     founding:'1004',hangul:'1011',winterTree:'1227'},
-  2028:{pouch:'0126 0127 0128',daeboreum:'0210',hansik:'0405',vote:'0412',lotusLight:'0502',
+  2028:{pouch:'0126 0127 0128',daeboreum:'0210',hansik:'0405',lotusLight:'0502',
     dano:'0528',bridge:'0826',harvest:'1002 1004 1005',harvestFounding:'1003'}
 };
 
@@ -53,7 +53,7 @@ test('every registered icon is used and seasonal and special cards share one ren
   const icons=JSON.parse(readFileSync(new URL('../art/kr-icons.json',import.meta.url),'utf8'));
   assert.equal(new Set(symbols).size,24);
   assert.equal(symbols[22],'gate');
-  assert.deepEqual(new Set([...symbols,...Object.keys(occasions)]),new Set(['gate',...Object.keys(icons)]));
+  assert.deepEqual(new Set([...symbols,...Object.keys(occasions)]),new Set(['gate','teachers',...Object.keys(icons)]));
   for(const [key,icon] of Object.entries(icons)){
     assert.ok(icon.top>=0 && icon.rows.length+icon.top<=48,key);
     assert.ok(icon.rows.every(row=>row.length===48),key);

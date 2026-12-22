@@ -121,10 +121,11 @@ export async function commitTimes(read,author,expected) {
   return times;
 }
 
-export async function collectActivity(login,stats,{token,request=fetch,now=new Date(),zone=timeZone}={}) {
+export async function collectActivity(login,stats,{token,request=fetch,now=new Date(),zone=timeZone,showRank=true,showStreak=true}={}) {
   checkLogin(login);
   const combined=stats.coverage==='combined';
   verify(combined||stats.coverage==='public');
+  if(!showRank&&!showStreak)return {};
   const headers={Accept:'application/vnd.github+json','User-Agent':'afterplay-profile'};
   if(combined){
     verify(!!token?.trim());
@@ -156,9 +157,16 @@ export async function collectActivity(login,stats,{token,request=fetch,now=new D
     verify(value.incomplete_results===false && valid(value.total_count));
     return value.total_count;
   }
-  const commits=await commitTimes(read,'author:'+login+visibility,stats.commits);
-  const prs=await count('is:pr author:'+login);
-  const issues=await count('is:issue author:'+login);
-  const reviews=await count('is:pr reviewed-by:'+login);
-  return {streak:streak(commits,now,zone),rank:rank({...stats,prs,issues,reviews,stars})};
+  const result={};
+  if(showStreak){
+    const commits=await commitTimes(read,'author:'+login+visibility,stats.commits);
+    result.streak=streak(commits,now,zone);
+  }
+  if(showRank){
+    const prs=await count('is:pr author:'+login);
+    const issues=await count('is:issue author:'+login);
+    const reviews=await count('is:pr reviewed-by:'+login);
+    result.rank=rank({...stats,prs,issues,reviews,stars});
+  }
+  return result;
 }

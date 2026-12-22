@@ -67,9 +67,12 @@ test('the holiday gallery, winter close-up and fireflies are the exact local ren
     const summer=summerPreview(layout),holidays=renderFestivals(layout);
     checked('fireflies-'+layout,summer);
     checked('holidays-'+layout,holidays);
+    const customs=renderFestivals(layout,'customs');
+    checked('customs-'+layout,customs);
+    assert.equal((customs.match(/data-symbol=/g)||[]).length,6);
     assert.equal((summer.match(/data-flight=/g)||[]).length,(layout==='mobile'?2:3)*16);
-    assert.equal((holidays.match(/data-symbol=/g)||[]).length,18);
-    assert.equal((holidays.match(/class="apFrame"/g)||[]).length,17*16);
+    assert.equal((holidays.match(/data-symbol=/g)||[]).length,13);
+    assert.equal((holidays.match(/class="apFrame"/g)||[]).length,12*16);
   }
 });
 
