@@ -65,4 +65,6 @@ The profile uses the selected civil date and Node’s Korean Dangi calendar. [Ha
 
 The [Chilseok scene](art/stories.mjs) draws on the [legend of crows and magpies](https://encykorea.aks.ac.kr/Article/E0011213) forming a bridge across the Milky Way. The clothes, birds and meeting are original pixel drawings.
 
-The March 1 and August 15 flags share a 48 × 32 pixel design. The taegeuk uses two opposing arcs on the diagonal. The four trigrams are Geon (upper left), Gam (upper right), Ri (lower left) and Gon (lower right). See the [Korean Ministry of the Interior and Safety’s flag guide](https://www.mois.go.kr/chd/sub/a05/birth/screen.do). Animated particles stay outside the cloth.
+The March 1 and August 15 flags share a 48 × 32 pixel design. The taegeuk uses two opposing arcs on the diagonal. The four trigrams are Geon (upper left), Gam (upper right), Ri (lower left) and Gon (lower right). See the [Korean Ministry of the Interior and Safety’s flag guide](https://www.mois.go.kr/chd/sub/a05/birth/screen.do). The hoist stays fixed as the projected cloth folds towards the free edge. Each printed symbol moves with the cloth as one intact group of dots. Animated particles stay outside the cloth.
+
+The two pages for Hangeul Day use hand-drawn grid lettering. The left syllable ᄒᆞᆫ places [arae-a (ㆍ)](https://encykorea.aks.ac.kr/Article/E0070796) between ㅎ and ㄴ. The right page reads 글. The animation uses the same glyphs even when a viewer has no old Hangul font.

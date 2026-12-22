@@ -1,3 +1,4 @@
+import {kite as flyKite} from './wind.mjs';
 import {blank,pen,tau,ease} from './pixels.mjs';
 
 const ink='#171b36',plum='#703254',ivory='#fff4d8',gold='#ffc668',peach='#f9b185';
@@ -80,6 +81,7 @@ export function lovers(t) {
 // The loop, brass rings, paired green sepals and paper tag share one cord.
 export function lotus(t,kite) {
   const cells=blank(),p=pen(cells);
+  if(kite)flyKite(cells,t,true);
   const cx=24+Math.round(Math.sin(t*tau)),warm=Math.cos(t*tau*2);
   const light=warm>.3?'#fff9cf':warm<-.5?'#ffd887':'#ffe9ab';
   p.line(24,1,cx,7,gold);
@@ -109,10 +111,6 @@ export function lotus(t,kite) {
   const tail=cx+Math.round(Math.sin(t*tau-.6));
   p.box(tail-2,35,5,9,'#fbbd79');p.box(tail-2,35,4,8,ivory);
   for(const j of [36,37,39,41])p.put(tail,j,'#b8394e');
-  if(kite){
-    p.stamp(1,4,['rrrrrrrrrr','rrrrrrrrrr','wppwwwwppw','wwpwwwwpww','wwwpbbpwww','wwwwbbwwww','wwwpwwpwww','wwpwwwwpww','wppwwwwppw','wwwwwwwwww'],{r:rose,p:peach,w:ivory,b:ink});
-    p.line(4,14,2,21,rose);p.line(7,14,6,19,gold);
-  }
   return cells;
 }
 

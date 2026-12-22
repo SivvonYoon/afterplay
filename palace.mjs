@@ -124,13 +124,12 @@ function particle(season,phase,f,i,draw) {
 
 function weather(season,phase,frame,icon) {
   const pixels=Array.from({length:48},()=>Array(56).fill(''));
-  // Let a pair of petals pass down the outside edges without touching the cloth.
-  if(icon==='independence'||icon==='liberation'){
-    for(const [x,f] of [[1,frame],[53,(frame+7)%16]]){
-      const y=4+2*f;
-      pixels[y][x]=palettes[season][f<2||f>13?2:0];
-      if(f>2 && f<13)pixels[y+1][x+sway[f]]=palettes[season][1];
-    }
+  // Leave the pole, cloth and kite line clear of particles.
+  const banner=icon==='independence'||icon==='liberation';
+  if(banner){
+    const f=(frame+7)%16,y=4+2*f;
+    pixels[y][53]=palettes[season][f<2||f>13?2:0];
+    if(f>2 && f<13)pixels[y+1][53+sway[f]]=palettes[season][1];
   }
   const count=[7,10,13,16,12,9][phase];
   for(const [i,[base,shift]] of dots.slice(0,count).entries()) {
@@ -141,7 +140,9 @@ function weather(season,phase,frame,icon) {
     particle(season,phase,f,i,(a,b,color)=>{
       if(icon==='tiger' && x+a<48 && y+b>=6 && y+b<34)return;
       if(icon==='crane' && x+a<23 && y+b>=12 && y+b<22)return;
-      if((icon==='independence'||icon==='liberation') && x+a>=4 && x+a<52 && y+b>=3 && y+b<42)return;
+      if(banner && x+a<52 && y+b>=1 && y+b<45)return;
+      if(icon==='children' && x+a>=8 && x+a<45)return;
+      if(icon==='childrenLotus' && x+a<22 && y+b<31)return;
       if(y+b>0 && y+b<45 && x+a>=0 && x+a<56) pixels[y+b][x+a]=color;
     });
   }
@@ -243,6 +244,12 @@ function detail(id,i) {
   return rowsToPaths(pixels);
 }
 
+// The hoist has its own two-dot mast in the left margin. It never follows
+// the fabric or occupies a column of the 3:2 field.
+const mast=runs('#7a7c9b','M1 5h1v39H1Z')+runs('#dedcee','M2 5h1v39H2Z')+
+  runs('#de8a42','M1 1h2v4H1ZM0 2h4v2H0Z')+runs('#ffdb76','M1 1h1v3H1ZM2 2h1v1H2Z')+
+  runs('#ffdf91','M1 6h2v1H1ZM1 37h2v1H1Z');
+
 export function palace(term,motion,x,y,scale,{layout, gallery=false, first=true, anchors=[]}={}) {
   const icon=subject(term);
   const date=typeof term==='number'?term:occasions[term][2];
@@ -262,6 +269,7 @@ export function palace(term,motion,x,y,scale,{layout, gallery=false, first=true,
   }
   const credit=credits[icon]?'<desc>'+credits[icon]+'</desc>':'';
   let svg='<g id="'+id+'" data-symbol="'+icon+'">'+credit+layer(x,art);
+  if(icon==='independence'||icon==='liberation')svg+=layer(x-3*scale,mast);
   if(icon==='memorial')return svg+'</g>';
   if(motion && first) svg+='<style>@media (prefers-reduced-motion:no-preference){@keyframes apStep{0%{visibility:visible}6.25%,100%{visibility:hidden}}.apFrame{animation:apStep 4s steps(1,end) infinite}'+(gallery||!winter&&living(icon,motion,originals)?motionCSS:'')+(winter || gallery && term===20?winterCSS:'')+'}</style>';
   if(winter)svg+=layer(x-8*scale,winterLayers(icon,motion,encode));

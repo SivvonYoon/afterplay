@@ -114,16 +114,16 @@
 | --- | --- | --- |
 | 1.1 | **새해** · 산 사이로 떠오른 해가 물결 위에 길게 비친다. | **New Year’s Day** · A trail of sunlight ripples on the sea. |
 | 음력 1.1 · Lunar | **설날** · 복을 기원하는 주머니가 설 전날부터 사흘 동안 나타난다. | **Seollal** · A silk pouch carries wishes for good fortune over the three-day holiday. |
-| 3.1 | **삼일절** · 독립 만세를 외친 날을 기려 태극기가 펄럭인다. | **March First** · The Taegeukgi waves for the March First Independence Movement. |
+| 3.1 | **삼일절** · 깃대에서 끝자락까지 바람을 타고 태극기가 펄럭인다. | **March First** · The Taegeukgi waves for the March First Independence Movement. |
 | 5.1 | **노동절** · 안전모와 작업 장갑, 렌치로 일하는 사람들의 노고를 기린다. | **Labor Day** · A hard hat and a gloved hand holding a wrench honor workers. |
-| 5.5 | **어린이날** · 흘러가는 구름 사이로 방패연이 보인다. | **Children’s Day** · A traditional shield kite flies among drifting clouds. |
+| 5.5 | **어린이날** · 방패연이 바람을 타고 오르내리면 붉은 꼬리가 뒤따라 나부낀다. | **Children’s Day** · Red streamers trail a shield kite as it banks and climbs. |
 | 음력 4.8 · Lunar | **부처님오신날** · 연꽃잎 사이로 불빛이 새고 연등 아래 소원지가 흔들린다. | **Buddha’s Birthday** · A lotus lantern glows above a swaying paper wish. |
 | 6.6 | **현충일** · 추모의 뜻으로 흰 국화와 주변의 움직임을 멈춘다. | **Memorial Day** · The white chrysanthemums and the sky remain still in remembrance. |
 | 7.17 | **제헌절** · 헌법의 제정을 기념해 책이 펼쳐지고 인장이 보인다. | **Constitution Day** · A page turns to reveal a seal. |
 | 8.15 | **광복절** · 무궁화 위로 태극기가 바람을 받는다. | **Liberation Day** · The flag catches the wind above the hibiscus flowers. |
 | 음력 8.15 · Lunar | **추석** · 보름달 아래 두 토끼가 번갈아 떡방아를 찧는다. 추석 전날부터 사흘간 이어진다. | **Chuseok** · Two rabbits take turns pounding rice cakes for three nights around the full moon. |
 | 10.3 | **개천절** · 소나무 너머로 해와 바다가 빛난다. | **National Foundation Day** · Light dances on the water beyond the pines. |
-| 10.9 | **한글날** · 책장이 넘어가면 ‘가’와 ‘나’가 나타난다. | **Hangeul Day** · The pages settle on the syllables 가 and 나. |
+| 10.9 | **한글날** · 왼쪽 장에는 아래아를 쓴 ‘ᄒᆞᆫ’, 오른쪽 장에는 ‘글’이 나타난다. | **Hangeul Day** · The book opens to ᄒᆞᆫ and 글, with the traditional vowel arae-a below ㅎ. |
 | 12.25 | **성탄절** · 한옥 처마 아래 나무에 불이 켜진다. | **Christmas** · A decorated tree lights up a hanok. |
 
 ### 세시풍속과 기념일 · Traditions and special days

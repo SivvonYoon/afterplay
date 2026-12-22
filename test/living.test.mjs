@@ -25,8 +25,9 @@ test('every held rectangle decodes to the original pixel for all 32 frames and t
       if(tag.startsWith('<g')){
         let indices=parent.indices;
         if(tag.includes('apExposure')){
-          const [,duration,cycle,delay]=tag.match(/apHold(\d+) (\d+)ms -(\d+)ms/);
+          const [,duration,cycle,delay]=tag.match(/apHold(\d+) (\d+)ms -(\d+(?:\.\d+)?)ms/);
           assert.equal(+cycle,32*ms);
+          assert.ok(Number.isInteger(delay/ms));
           indices=indices.filter(i=>i===32?!tag.includes('visibility="hidden"'):(i+delay/ms)%32<+duration);
         }
         stack.push({indices,color});
@@ -44,26 +45,49 @@ test('every held rectangle decodes to the original pixel for all 32 frames and t
   }
 });
 
-test('both flags keep all ink, their hoist, and the flowers at the original coordinates',()=>{
+// A rigid grid translation may be lateral as the fabric turns in depth.
+// Normalising each group independently catches any lost or altered stroke.
+function symbol(img,color,quarter){
+  const points=[];
+  for(const [y,row] of img.entries())for(const [x,c] of row.entries()){
+    if(c!==color)continue;
+    if(color==='#000000'&&Number(x>=24)+2*Number(y>=22)!==quarter)continue;
+    points.push([x,y]);
+  }
+  const [firstX,firstY]=points[0];
+  return points.map(([x,y])=>[x-firstX,y-firstY]);
+}
+
+test('each trigram and the taegeuk keep their complete pixel pattern as the flag folds',()=>{
   for(const id of ['independence','liberation']){
     const src=originals.get(id);
+    const keys=[0,1,2,3].map(q=>['#000000',q]).concat([['#cd2e3a'],['#0047a0']]);
+    assert.deepEqual(framesFor(id,originals,false)[0](0),src);
     for(const frame of frames(id)){
       for(let y=38;y<48;y++)for(let x=0;x<48;x++)if(src[y][x])assert.equal(frame[y][x],src[y][x]);
       assert.deepEqual(frame.map(row=>row[0]),src.map(row=>row[0]));
-      for(const [u,v,c] of [[11,13,'#000000'],[36,13,'#000000'],[11,30,'#000000'],[36,30,'#000000'],[24,22,'#cd2e3a'],[24,22,'#0047a0']]){
-        const offsets=new Set();
-        for(let x=u-8;x<=u+7;x++){
-          const points=img=>img.flatMap((row,y)=>row[x]===c&&Math.abs(y-v)<=10?[y]:[]);
-          const before=points(src),after=points(frame);
-          assert.equal(before.length,after.length);
-          before.forEach((y,i)=>offsets.add(after[i]-y));
-        }
-        assert.equal(offsets.size,1,'each printed symbol translates as a unit');
-      }
-      for(const c of ['#cd2e3a','#0047a0','#000000'])
-        assert.equal(frame.flat().filter(p=>p===c).length,src.flat().filter(p=>p===c).length);
+      for(const [color,q] of keys)assert.deepEqual(symbol(frame,color,q),symbol(src,color,q));
+      const combined=grid=>symbol(grid.map(r=>r.map(c=>c==='#0047a0'?'#cd2e3a':c)),'#cd2e3a');
+      assert.deepEqual(combined(frame),combined(src));
     }
-    assert.notDeepEqual(frames(id)[8],src);
+  }
+});
+
+test('a travelling fold changes the fly width and corner lag, without gaps or a reset frame',()=>{
+  const all=frames('independence');
+  const edge=(g,y)=>g[y].findLastIndex(Boolean);
+  const widths=all.map(g=>edge(g,21));
+  assert.ok(Math.max(...widths)-Math.min(...widths)>=3);
+  assert.ok(all.some(g=>edge(g,9)-edge(g,34)>0));
+  assert.ok(all.some(g=>edge(g,9)-edge(g,34)<0));
+  const crest=x=>all.map(g=>g.findIndex(row=>row[x]));
+  const lowest=x=>crest(x).indexOf(Math.max(...crest(x)));
+  assert.ok(lowest(23)<lowest(32)&&lowest(32)<lowest(38));
+  for(const [i,frame] of all.entries()){
+    for(let y=9;y<=33;y++){
+      assert.ok(frame[y].slice(0,edge(frame,y)+1).every(Boolean),'gap inside the cloth');
+      assert.ok(Math.abs(edge(frame,y)-edge(all[(i+1)%32],y))<=1,'fly jumps at '+i);
+    }
   }
 });
 

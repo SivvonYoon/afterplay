@@ -1,4 +1,5 @@
 import {blank,copy,pen,tau,ease,exposures} from './pixels.mjs';
+import {flyFlag,kite} from './wind.mjs';
 import {labor,lotus,lovers,pound} from './stories.mjs';
 
 const banks={
@@ -58,35 +59,6 @@ function tide(cells,source,colors,id,t){
         swell>1.36?foam:swell>.4?blue:swell>-.61?dark:deep;
     }
   }
-}
-
-// The hoist never moves. Vertical displacements are integral and shared
-// within each printed emblem. The mugunghwa below the cloth stay planted.
-function flag(source,t){
-  if(!t)return source;
-  const cells=blank(),wind=Math.min(1,Math.sin(t*Math.PI)*3);
-  const offset=(u,v)=>{
-    const angle=tau*(t-u/56-.075*v/32);
-    return wind*(u/47)*(2.05*Math.sin(angle)+.52*Math.sin(2*angle));
-  };
-  // The edges ripple continuously. The five symbols never shear across a
-  // printed stroke. Shift each one by the wave at its own centre instead.
-  for(let x=0;x<48;x++){
-    const top=6+Math.round(offset(x,0)),bottom=37+Math.round(offset(x,31));
-    for(let y=top;y<=bottom;y++){
-      const angle=tau*(t-x/56-.16*(y-6)/32);
-      const valley=wind*Math.min(1,x/10)*(.85*Math.cos(angle)+.15*Math.cos(2*angle));
-      cells[y][x]=valley<-.61?'#e1e6f4':valley<-.36?'#eaf0fa':valley<-.09?'#f5f8ff':'#ffffff';
-    }
-    for(let y=6;y<38;y++){
-      const c=source[y][x];
-      if(c==='#ffffff')continue;
-      const dy=c==='#000000'?offset(x<24?11:36,y<22?7:24):offset(23.5,15.5);
-      cells[y+Math.round(dy)][x]=c;
-    }
-  }
-  for(let y=38;y<48;y++)for(let x=0;x<48;x++)if(source[y][x])cells[y][x]=source[y][x];
-  return cells;
 }
 
 // Sample the painted paper between ribs in polar coordinates, so the
@@ -171,10 +143,13 @@ function book(source,t,red){
 }
 
 const cache=new Map();
+// Integer-second cycles give all 32 exposure boundaries an exact binary
+// timestamp. Fractional-second offsets can split a symbol at a frame edge.
+const frameMs=seconds=>seconds*1000/32;
 export function framesFor(id,sprites,motion=true){
   const source=sprites.get(id==='teachers'?'carnation':id);
   if(id==='work')return [labor,200];
-  if(id==='lotusLight'||id==='childrenLotus')return [t=>lotus(t,id==='childrenLotus'),175];
+  if(id==='lotusLight'||id==='childrenLotus')return [t=>lotus(t,id==='childrenLotus'),frameMs(6)];
   if(id==='teachers')return [()=>{
     const cells=copy(source),p=pen(cells);
     p.box(6,35,13,5,'#547fa4');p.box(20,35,13,5,'#547fa4');
@@ -183,13 +158,18 @@ export function framesFor(id,sprites,motion=true){
     p.line(26,37,38,28,'#cb7957');p.line(27,37,39,28,'#ffd587');
     return cells;
   },0];
-  if(id==='independence'||id==='liberation')return [t=>flag(source,t),175];
+  if(id==='independence'||id==='liberation')return [t=>motion?flyFlag(source,t):source,frameMs(3)];
   if(id==='fan'||id==='dano')return [t=>fold(source,t),170];
-  if(id==='constitution'||id==='hangul')return [t=>book(source,t,id==='constitution'),195];
+  if(id==='constitution'||id==='hangul')return [t=>book(source,t,id==='constitution'),frameMs(6)];
   if(!banks[id])return null;
   const colors=sprites.colors[id];
   const moon=id.startsWith('harvest'),sea=id==='dawn'||id==='founding',bridge=id==='bridge';
   const {front,back}=scenery(id,source,colors,motion);
+  if(id==='children'&&motion)return [t=>{
+    const cells=blank();
+    kite(cells,t);
+    return cells;
+  },frameMs(4),back];
   return [t=>{
     const cells=bridge?lovers(t):copy(front);
     if(moon)pound(cells,front,t*2);
